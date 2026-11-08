@@ -20,4 +20,5 @@ public class RespInteger(long value) : RespToken<long>, IRespDecodable<RespInteg
         offset += 2;
         return new RespInteger(long.Parse(sb.ToString()));
     }
+    
 }
