@@ -11,8 +11,7 @@ internal abstract class RPush : ICommand
     }
 
     private static readonly Dictionary<RespBulkString, List<RespToken>> Lists;
-
-
+    
     public static Task<byte[]> ExecuteAsync(RespArray input)
     {
         RespBulkString listName = input.Items.ElementAt(1) as RespBulkString ?? throw new InvalidOperationException();
