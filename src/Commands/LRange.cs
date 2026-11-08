@@ -16,15 +16,17 @@ public class LRange : ICommand
     public static Task<byte[]> ExecuteAsync(RespArray input)
     {
         RespBulkString listName = input.Items.ElementAt(1) as RespBulkString ?? throw new InvalidOperationException();
-        if (!Lists.ContainsKey(listName)) return Task.FromResult(RespArray.Empty.ToRespBytes());
-        RespArray results = new RespArray([]);
+        if (!Lists.TryGetValue(listName, out List<RespToken>? list)) return Task.FromResult(RespArray.Empty.ToRespBytes());
+        RespArray results = new ([]);
         int startRangeIndex = int.Parse(input.Items.ElementAt(2).ToString()!);
         int endRangeIndex =  int.Parse(input.Items.ElementAt(3).ToString()!);
+        if (startRangeIndex < 0) startRangeIndex = list.Count + startRangeIndex;
+        if (endRangeIndex < 0) endRangeIndex = list.Count + endRangeIndex;
         for (int index = startRangeIndex; index <= endRangeIndex; index++)
         {
             try
             {
-                results.Items.Add(Lists[listName].ElementAt(index));
+                results.Items.Add(list.ElementAt(index));
             }
             catch
             {
