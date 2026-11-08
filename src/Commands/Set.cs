@@ -3,19 +3,14 @@ using CodeCrafters.Redis.Resp;
 
 namespace CodeCrafters.Redis.Commands;
 
-internal abstract class Set : ICommand, IVariableConnectable
+internal abstract class Set : ICommand
 {
-    private static Dictionary<RespBulkString, (RespBulkString, DateTime)>? _variables;
-
-    public static void SetVariablesDictionary(Dictionary<RespBulkString, (RespBulkString, DateTime)> source)
-    {
-        _variables = source;
-    }
+    static Set() { Variables = Program.Variables; }
     
+    private static readonly Dictionary<RespBulkString, (RespBulkString, DateTime)> Variables;
+
     public static Task<byte[]> ExecuteAsync(RespArray input)
     {
-        if (_variables == null) throw new InvalidOperationException("Variables not initialized");
-        
         RespBulkString key = input.Items.ElementAt(1) as RespBulkString ?? throw new InvalidOperationException();
         RespBulkString value = input.Items.ElementAt(2) as RespBulkString ?? throw new InvalidOperationException();
         TimeSpan? timeToLive = null;
@@ -42,7 +37,7 @@ internal abstract class Set : ICommand, IVariableConnectable
         }
         DateTime expiry = timeToLive == null ? DateTime.MaxValue : DateTime.Now.Add(timeToLive.Value);
         
-        _variables[key] = (value, expiry);
+        Variables[key] = (value, expiry);
         return Task.FromResult(new RespSimpleString("OK").ToRespBytes());
     }
 }

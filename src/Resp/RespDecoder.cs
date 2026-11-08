@@ -13,6 +13,7 @@ public static class RespDecoder
     {
         return bytes[offset] switch
         {
+            (byte)':' => RespInteger.Decode(bytes, ref offset),
             (byte)'$' => RespBulkString.Decode(bytes, ref offset),
             (byte)'*' => RespArray.Decode(bytes, ref offset),
             (byte)'+' => RespSimpleString.Decode(bytes, ref offset),

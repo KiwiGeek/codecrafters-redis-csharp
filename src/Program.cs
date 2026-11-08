@@ -8,13 +8,11 @@ namespace CodeCrafters.Redis;
 
 internal abstract class Program
 {
-    private static readonly Dictionary<RespBulkString, (RespBulkString, DateTime)> Variables = new (new RespBulkStringComparer());
+    internal static readonly Dictionary<RespBulkString, (RespBulkString, DateTime)> Variables = new (new RespBulkStringComparer());
+    internal static readonly Dictionary<RespBulkString, List<RespToken>> Lists = new(new RespBulkStringComparer());
     
     private static async Task Main()
     {
-        Set.SetVariablesDictionary(Variables);
-        Get.SetVariablesDictionary(Variables);
-        
         TcpListener server = new (IPAddress.Any, 6379);
         server.Start();
                 
@@ -49,6 +47,7 @@ internal abstract class Program
                             "echo" => await Echo.ExecuteAsync(input),
                             "set"  => await Set.ExecuteAsync(input),
                             "get"  => await Get.ExecuteAsync(input),
+                            "rpush" => await RPush.ExecuteAsync(input),
                             _ => throw new NotImplementedException(command.ToString().ToLowerInvariant())
                         };
 
