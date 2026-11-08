@@ -51,6 +51,7 @@ internal abstract class Program
                             "lrange" => await LRange.ExecuteAsync(input),
                             "lpush" => await LPush.ExecuteAsync(input),
                             "llen" => await LLen.ExecuteAsync(input),
+                            "lpop" => await LPop.ExecuteAsync(input),
                             _ => throw new NotImplementedException(command.ToString().ToLowerInvariant())
                         };
 
