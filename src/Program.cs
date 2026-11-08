@@ -9,6 +9,8 @@ abstract class Program
     {
         TcpListener server = new TcpListener(IPAddress.Any, 6379);
         server.Start();
-        server.AcceptSocket(); // wait for client
+        Socket client = server.AcceptSocket();
+        client.Send("+PONG\r\n"u8);
+        client.Close();
     }
 }
