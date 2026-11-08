@@ -17,8 +17,31 @@ internal abstract class LPop : ICommand
         RespBulkString listName = input.Items.ElementAt(1) as RespBulkString ?? throw new InvalidOperationException();
         if (!Lists.ContainsKey(listName)) { Lists.Add(listName, []); }
         List<RespToken> list = Lists[listName];
-        RespToken result = list.First();
-        list.RemoveAt(0);
-        return Task.FromResult(result.ToRespBytes());
+        // single item
+        if (input.Items.Count == 2)
+        {
+            RespToken result = list.First();
+            list.RemoveAt(0);
+            return Task.FromResult(result.ToRespBytes());
+        }
+
+        long numberToPop = Convert.ToInt64(input.Items[2].JustGiveMeAFuckingString());
+        RespArray results = new RespArray([]);
+        for (int i = 0; i < numberToPop; i++)
+        {
+            try
+            {
+                results.Items.Add(list.First());
+                list.RemoveAt(0);
+            }
+            catch
+            {
+                // ignored
+            }
+        }
+
+        return Task.FromResult(results.ToRespBytes());
+
+
     }
 }
