@@ -9,16 +9,13 @@ public sealed class RespBulkStringComparer : IEqualityComparer<RespBulkString>
         if (ReferenceEquals(x, y)) return true;
         if (x is null || y is null) return false;
 
-        return x.Value.AsSpan().SequenceEqual(y.Value);
+        return x.ToRespBytes().AsSpan().SequenceEqual(y.ToRespBytes().AsSpan());
     }
 
     public int GetHashCode(RespBulkString obj)
     {
         HashCode hash = new();
-
-        foreach (byte b in obj.Value)
-            hash.Add(b);
-
+        foreach (byte b in obj.ToRespBytes()) hash.Add(b);
         return hash.ToHashCode();
     }
 }

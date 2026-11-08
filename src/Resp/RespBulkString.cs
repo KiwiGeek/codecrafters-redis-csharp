@@ -1,14 +1,13 @@
 ﻿using System.Text;
-using System.Text.Json;
-using System.Text.Json.Serialization;
-using CodeCrafters.Redis.Converters;
 
 namespace CodeCrafters.Redis.Resp;
 
-[JsonConverter(typeof(RespBulkStringConverter))]
 public sealed class RespBulkString : RespToken<byte[]>, IRespDecodable<RespBulkString>
 {
-
+    public static RespBulkString Null => new (null);
+    public override string JustGiveMeAFuckingString() => Encoding.UTF8.GetString(_value ?? "(nil)"u8);
+    public override string ToString() => Encoding.UTF8.GetString(_value!);
+    
     private readonly byte[]? _value;
 
     private RespBulkString(byte[]? value)
@@ -39,14 +38,6 @@ public sealed class RespBulkString : RespToken<byte[]>, IRespDecodable<RespBulkS
         return output.ToArray();
     }
 
-    public override string ToJson()
-    {
-        return JsonSerializer.Serialize(this);
-    }
-
-    public override byte[] Value => _value!;
-    public static RespBulkString Null => new (null);
-    public override string ToString() => Encoding.UTF8.GetString(_value!);
 
     public static RespBulkString FromString(string? input)
     {

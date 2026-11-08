@@ -1,25 +1,31 @@
-﻿using System.Net.Mime;
-using System.Text.Json;
-using System.Text.Json.Serialization;
+﻿using System.Text;
 
 namespace CodeCrafters.Redis.Resp;
 
-public class RespArray(List<RespToken> value) : RespToken<List<RespToken>>, IRespDecodable<RespArray>
+public class RespArray : RespToken<List<RespToken>>, IRespDecodable<RespArray>
 {
+    private readonly List<RespToken> _value;
+
+    public RespArray(List<RespToken> value)
+    {
+        _value = value;
+    }
 
     public static RespArray Empty => new ([]);
+    
+    public List<RespToken> Items => _value;
     
     public override byte[] ToRespBytes()
     {
         List<byte> output =
         [
             Convert.ToByte('*'),
-            ..System.Text.Encoding.UTF8.GetBytes(value.Count.ToString()),
+            ..Encoding.UTF8.GetBytes(_value.Count.ToString()),
             Convert.ToByte('\r'),
             Convert.ToByte('\n')
         ];
         
-        foreach (RespToken token in value)
+        foreach (RespToken token in _value)
         {
             output.AddRange(token.ToRespBytes());
         }
@@ -27,9 +33,16 @@ public class RespArray(List<RespToken> value) : RespToken<List<RespToken>>, IRes
         return output.ToArray();
     }
 
-    public override string ToJson() => JsonSerializer.Serialize(value);
-
-    public override List<RespToken> Value => value;
+    public override string JustGiveMeAFuckingString()
+    {
+        StringBuilder sb = new();
+        sb.Append('[');
+        foreach (RespToken token in _value)
+            sb.Append(token.JustGiveMeAFuckingString());
+        sb.Append(']');
+        return sb.ToString();
+    }
+    
     public static RespArray Decode(ReadOnlySpan<byte> data, ref int offset)
     {
         offset++;           // consume the *
