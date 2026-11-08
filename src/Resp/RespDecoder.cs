@@ -15,6 +15,7 @@ public static class RespDecoder
         {
             (byte)'$' => RespBulkString.Decode(bytes, ref offset),
             (byte)'*' => RespArray.Decode(bytes, ref offset),
+            (byte)'+' => RespSimpleString.Decode(bytes, ref offset),
             _ => throw new FormatException("Unknown Resp Token")
         };
     }

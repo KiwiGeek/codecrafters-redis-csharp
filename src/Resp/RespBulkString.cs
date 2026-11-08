@@ -1,5 +1,4 @@
-﻿using System.Net.Mime;
-using System.Text;
+﻿using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using CodeCrafters.Redis.Converters;
@@ -7,20 +6,36 @@ using CodeCrafters.Redis.Converters;
 namespace CodeCrafters.Redis.Resp;
 
 [JsonConverter(typeof(RespBulkStringConverter))]
-public sealed class RespBulkString(byte[] value) : RespToken<byte[]>, IRespDecodable<RespBulkString>
+public sealed class RespBulkString : RespToken<byte[]>, IRespDecodable<RespBulkString>
 {
+
+    private readonly byte[]? _value;
+
+    private RespBulkString(byte[]? value)
+    {
+        _value = value;
+    }
+    
     public override byte[] ToRespBytes()
     {
-        List<byte> output =
-        [
-            Convert.ToByte('$'),
-            ..System.Text.Encoding.UTF8.GetBytes(value.Length.ToString()),
-            Convert.ToByte('\r'),
-            Convert.ToByte('\n'),
-            ..value,
-            Convert.ToByte('\r'),
-            Convert.ToByte('\n')
-        ];
+        List<byte> output = [];
+        if (_value is null)
+        {
+            output.AddRange([.. Encoding.UTF8.GetBytes("$-1\r\n")]);
+        }
+        else
+        {
+            output.AddRange([
+                        Convert.ToByte('$'),
+                        ..Encoding.UTF8.GetBytes(_value.Length.ToString()),
+                        Convert.ToByte('\r'),
+                        Convert.ToByte('\n'),
+                        .._value,
+                        Convert.ToByte('\r'),
+                        Convert.ToByte('\n')
+                    ]);
+        }
+       
         return output.ToArray();
     }
 
@@ -29,17 +44,20 @@ public sealed class RespBulkString(byte[] value) : RespToken<byte[]>, IRespDecod
         return JsonSerializer.Serialize(this);
     }
 
-    public override byte[] Value => value;
+    public override byte[] Value => _value!;
+    public static RespBulkString Null => new (null);
+    public override string ToString() => Encoding.UTF8.GetString(_value!);
 
-    public override string ToString() => Encoding.UTF8.GetString(value);
-
-    public static RespBulkString FromString(string input)
+    public static RespBulkString FromString(string? input)
     {
+        if (input == null) return Null;
         return new RespBulkString(Encoding.UTF8.GetBytes(input));
     }
     
     public static RespBulkString Decode(ReadOnlySpan<byte> data, ref int offset)
     {
+        // todo: Handle decoding RespNullBulkString
+        
         offset++;       // consume the $
         int length = RespUtilities.ReadLength(data, ref offset);
 
@@ -49,7 +67,7 @@ public sealed class RespBulkString(byte[] value) : RespToken<byte[]>, IRespDecod
             result.Add(data[offset++]);
         }
 
-        offset+=2;       // consume the /r/n
+        offset+=2;       // consume the \r\n
         return new RespBulkString(result.ToArray());
     }
 }

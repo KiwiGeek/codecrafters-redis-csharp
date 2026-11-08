@@ -1,16 +1,18 @@
 using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
-using CodeCrafters.Redis.Extensions;
+using CodeCrafters.Redis.Comparers;
 using CodeCrafters.Redis.Resp;
 
 namespace CodeCrafters.Redis;
 
 internal abstract class Program
 {
+    private static Dictionary<RespBulkString, RespBulkString> _variables = new (new RespBulkStringComparer());
+    
+    
     private static async Task Main()
     {
-        
         TcpListener server = new (IPAddress.Any, 6379);
         server.Start();
                 
@@ -45,6 +47,8 @@ internal abstract class Program
                         {
                             "ping" => PingCommand(input),
                             "echo" => EchoCommand(input),
+                            "set" => SetCommand(input),
+                            "get" => GetCommand(input),
                             _ => throw new NotImplementedException(command.ToString().ToLowerInvariant())
                         };
 
@@ -86,6 +90,22 @@ internal abstract class Program
     public static byte[] CommandCommand(RespArray _)
     {
         return RespArray.Empty.ToRespBytes();
+    }
+
+    public static byte[] SetCommand(RespArray input)
+    {
+        RespBulkString key = input.Value.Skip(1).First() as RespBulkString ?? throw new InvalidOperationException();
+        RespBulkString value = input.Value.Skip(2).First() as RespBulkString ?? throw new InvalidOperationException();
+        _variables[key] = value;
+        return new RespSimpleString("OK").ToRespBytes();
+    }
+
+    public static byte[] GetCommand(RespArray input)
+    {
+        RespBulkString key = input.Value.Skip(1).First() as RespBulkString ?? throw new InvalidOperationException();
+        return !_variables.ContainsKey(key) 
+            ? RespBulkString.Null.ToRespBytes() 
+            : _variables[key].ToRespBytes();
     }
     
 }

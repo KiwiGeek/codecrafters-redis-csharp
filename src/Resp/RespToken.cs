@@ -4,6 +4,7 @@ namespace CodeCrafters.Redis.Resp;
 
 [JsonDerivedType(typeof(RespBulkString))]
 [JsonDerivedType(typeof(RespArray))]
+[JsonDerivedType(typeof(RespSimpleString))]
 public abstract class RespToken
 {
     public abstract byte[] ToRespBytes();
