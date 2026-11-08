@@ -3,18 +3,29 @@ using System.Net.Sockets;
 
 namespace CodeCrafters.Redis;
 
-abstract class Program
+internal abstract class Program
 {
-    private static void Main(string[] args)
+    private static async Task Main()
     {
-        TcpListener server = new TcpListener(IPAddress.Any, 6379);
+        TcpListener server = new (IPAddress.Any, 6379);
         server.Start();
-        Socket client = server.AcceptSocket();
+                
+        while (true)
+        {
+            Socket client = await server.AcceptSocketAsync();
+            Task _ = BeginEventLoopAsync(client);
+        }
+        // ReSharper disable once FunctionNeverReturns
+    }
+
+    private static async Task BeginEventLoopAsync(Socket client)
+    {
         while (true)
         {
             byte[] buffer = new byte[1024];
-            int length = client.Receive(buffer);
-            client.Send("+PONG\r\n"u8);
+            await client.ReceiveAsync(buffer);
+            await client.SendAsync("+PONG\r\n"u8.ToArray());
         }
+        // ReSharper disable once FunctionNeverReturns
     }
 }
