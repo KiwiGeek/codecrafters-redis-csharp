@@ -10,7 +10,11 @@ abstract class Program
         TcpListener server = new TcpListener(IPAddress.Any, 6379);
         server.Start();
         Socket client = server.AcceptSocket();
-        client.Send("+PONG\r\n"u8);
-        client.Close();
+        while (true)
+        {
+            byte[] buffer = new byte[1024];
+            int length = client.Receive(buffer);
+            client.Send("+PONG\r\n"u8);
+        }
     }
 }
