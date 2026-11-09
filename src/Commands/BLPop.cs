@@ -43,7 +43,7 @@ public class BLPop : ICommand
         // for now we're only going to allow blpoping from one list.
         // todo: blpop multiple lists.
         RespBulkString listName = input.Items.ElementAt(1) as RespBulkString ?? throw new ArgumentException();
-        long timeoutSeconds = Convert.ToInt64((input.Items.ElementAt(2) as RespBulkString)?.JustGiveMeAFuckingString());
+        double timeoutSeconds = Convert.ToDouble((input.Items.ElementAt(2) as RespBulkString)?.JustGiveMeAFuckingString());
         
         // we should see if that list has any items; if it does we pop it and return.
         if (Lists.ContainsKey(listName) && Lists[listName].Count > 0)
