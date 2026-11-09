@@ -7,6 +7,7 @@ public class RespInteger(long value) : RespToken<long>, IRespDecodable<RespInteg
     public override byte[] ToRespBytes() => Encoding.UTF8.GetBytes($":{value}\r\n");
 
     public override string JustGiveMeAFuckingString() => value.ToString();
+    public long JustGiveMeAFuckingLong() => Convert.ToInt64(value.ToString());
 
     public static RespInteger Decode(ReadOnlySpan<byte> data, ref int offset)
     {

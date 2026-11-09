@@ -17,12 +17,14 @@ internal abstract class RPush : ICommand
         RespBulkString listName = input.Items.ElementAt(1) as RespBulkString ?? throw new InvalidOperationException();
         if (!Lists.ContainsKey(listName)) { Lists.Add(listName, []); }
         List<RespToken> list = Lists[listName];
+        int itemsWeAddedWhichWereConsumed = 0;
         for (int index = 2; index < input.Items.Count; index++)
         {
             RespToken value = input.Items.ElementAt(index);
             list.Add(value);
+            if (BLPop.GotListItem(listName)) itemsWeAddedWhichWereConsumed++;
         }
-        return Task.FromResult(new RespInteger(list.Count).ToRespBytes());
+        return Task.FromResult(new RespInteger(Lists[listName].Count + itemsWeAddedWhichWereConsumed).ToRespBytes());
 
     }
 }

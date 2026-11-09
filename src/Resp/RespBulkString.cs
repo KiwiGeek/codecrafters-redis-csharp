@@ -7,7 +7,18 @@ public sealed class RespBulkString : RespToken<byte[]>, IRespDecodable<RespBulkS
     public static RespBulkString Null => new (null);
     public override string JustGiveMeAFuckingString() => Encoding.UTF8.GetString(_value ?? "(nil)"u8);
     public override string ToString() => Encoding.UTF8.GetString(_value!);
-    
+
+    public override bool Equals(object? obj) => obj is RespBulkString other && _value.AsSpan().SequenceEqual(other._value);
+    public override int GetHashCode()
+    {
+        HashCode hash = new();
+
+        foreach (byte b in _value)
+            hash.Add(b);
+
+        return hash.ToHashCode();
+    }
+
     private readonly byte[]? _value;
 
     private RespBulkString(byte[]? value)
