@@ -3,7 +3,7 @@ using CodeCrafters.Redis.Resp;
 
 namespace CodeCrafters.Redis.Commands;
 
-public class LRange : ICommand
+internal abstract class LRange : ICommand
 {
 
     static LRange()

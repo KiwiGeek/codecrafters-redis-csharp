@@ -3,6 +3,7 @@ using System.Net.Sockets;
 using CodeCrafters.Redis.Commands;
 using CodeCrafters.Redis.Comparers;
 using CodeCrafters.Redis.Resp;
+using Type = CodeCrafters.Redis.Commands.Type;
 
 namespace CodeCrafters.Redis;
 
@@ -53,6 +54,7 @@ internal abstract class Program
                             "llen" => await LLen.ExecuteAsync(input),
                             "lpop" => await LPop.ExecuteAsync(input),
                             "blpop" => await BLPop.ExecuteAsync(input),
+                            "type" => await Type.ExecuteAsync(input),
                             _ => throw new NotImplementedException(command.ToString().ToLowerInvariant())
                         };
 
