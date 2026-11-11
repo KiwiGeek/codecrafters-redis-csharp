@@ -3,10 +3,10 @@ using CodeCrafters.Redis.Resp;
 
 namespace CodeCrafters.Redis.Stream;
 
-public readonly record struct StreamId(long Milliseconds, long Sequence)
-    : IComparable<StreamId>, IStringable
+public readonly record struct EntryId(long Milliseconds, long Sequence)
+    : IComparable<EntryId>, IStringable
 {
-    public int CompareTo(StreamId other)
+    public int CompareTo(EntryId other)
     {
         int result = Milliseconds.CompareTo(other.Milliseconds);
         return result != 0
@@ -17,11 +17,11 @@ public readonly record struct StreamId(long Milliseconds, long Sequence)
     public override string ToString() => $"{Milliseconds}-{Sequence}";
     public string JustGiveMeAFuckingString() => ToString();
     
-    public static StreamId Parse(RespBulkString entryId)
+    public static EntryId Parse(RespBulkString entryId)
     {
         string[] parts = entryId.JustGiveMeAFuckingString().Split('-');
 
-        return new StreamId(
+        return new EntryId(
             long.Parse(parts[0]),
             long.Parse(parts[1]));
     }
