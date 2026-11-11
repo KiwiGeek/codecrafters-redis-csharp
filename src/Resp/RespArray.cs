@@ -1,8 +1,9 @@
 ﻿using System.Text;
+using CodeCrafters.Redis.Interfaces;
 
 namespace CodeCrafters.Redis.Resp;
 
-public class RespArray : RespToken<List<RespToken>>, IRespDecodable<RespArray>
+public class RespArray : RespToken<List<RespToken>>, IRespDecodable<RespArray>, IStringable
 {
     
     public static RespArray Null => new (null!);
@@ -42,12 +43,17 @@ public class RespArray : RespToken<List<RespToken>>, IRespDecodable<RespArray>
         return output.ToArray();
     }
 
-    public override string JustGiveMeAFuckingString()
+    public string JustGiveMeAFuckingString()
     {
         StringBuilder sb = new();
         sb.Append('[');
         foreach (RespToken token in _value)
-            sb.Append(token.JustGiveMeAFuckingString());
+            sb.Append(token switch
+            {
+                IStringable stringable => stringable.JustGiveMeAFuckingString(),
+                ILongable longable => longable.JustGiveMeAFuckingLong(),
+                _ =>  throw new NotSupportedException($"Unsupported token type: {token.GetType().Name}")
+            });
         sb.Append(']');
         return sb.ToString();
     }

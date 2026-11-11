@@ -3,7 +3,6 @@
 public abstract class RespToken
 {
     public abstract byte[] ToRespBytes();
-    public abstract string JustGiveMeAFuckingString();
 }
 
 public abstract class RespToken<T> : RespToken;

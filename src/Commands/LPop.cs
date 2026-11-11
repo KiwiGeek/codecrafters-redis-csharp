@@ -25,7 +25,7 @@ internal abstract class LPop : ICommand
             return Task.FromResult(result.ToRespBytes());
         }
 
-        long numberToPop = Convert.ToInt64(input.Items[2].JustGiveMeAFuckingString());
+        long numberToPop = Convert.ToInt64(((IStringable)input.Items[2]).JustGiveMeAFuckingString());
         RespArray results = new RespArray([]);
         for (int i = 0; i < numberToPop; i++)
         {

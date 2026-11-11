@@ -15,14 +15,14 @@ internal abstract class Set : ICommand
         RespBulkString value = input.Items.ElementAt(2) as RespBulkString ?? throw new InvalidOperationException();
         TimeSpan? timeToLive = null;
 
-        RespToken? exToken = input.Items.FirstOrDefault(f => f.JustGiveMeAFuckingString().Equals("ex", StringComparison.OrdinalIgnoreCase));
-        RespToken? pxToken = input.Items.FirstOrDefault(f => f.JustGiveMeAFuckingString().Equals("px", StringComparison.OrdinalIgnoreCase));
+        RespToken? exToken = input.Items.FirstOrDefault(f => ((IStringable)f).JustGiveMeAFuckingString().Equals("ex", StringComparison.OrdinalIgnoreCase));
+        RespToken? pxToken = input.Items.FirstOrDefault(f => ((IStringable)f).JustGiveMeAFuckingString().Equals("px", StringComparison.OrdinalIgnoreCase));
         if (exToken != null)
         {
             int indexOfEx = input.Items.IndexOf(exToken);
             if (indexOfEx >= 0 && indexOfEx+1 < input.Items.Count)
             {
-                int exTimespan = Convert.ToInt32(input.Items.ElementAt(indexOfEx+1).JustGiveMeAFuckingString());
+                int exTimespan = Convert.ToInt32(((IStringable)input.Items.ElementAt(indexOfEx+1)).JustGiveMeAFuckingString());
                 timeToLive = TimeSpan.FromSeconds(exTimespan);
             }
         } 
@@ -31,7 +31,7 @@ internal abstract class Set : ICommand
             int indexOfPx = input.Items.IndexOf(pxToken);
             if (indexOfPx >= 0 && indexOfPx+1 < input.Items.Count)
             {
-                int pxTimespan = Convert.ToInt32(input.Items.ElementAt(indexOfPx+1).JustGiveMeAFuckingString());
+                int pxTimespan = Convert.ToInt32(((IStringable)input.Items.ElementAt(indexOfPx+1)).JustGiveMeAFuckingString());
                 timeToLive = TimeSpan.FromMilliseconds(pxTimespan);
             }
         }

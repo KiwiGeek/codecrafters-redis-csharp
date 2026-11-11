@@ -1,11 +1,12 @@
 ﻿using System.Text;
+using CodeCrafters.Redis.Interfaces;
 
 namespace CodeCrafters.Redis.Resp;
 
-public sealed class RespBulkString : RespToken<byte[]>, IRespDecodable<RespBulkString>
+public sealed class RespBulkString : RespToken<byte[]>, IRespDecodable<RespBulkString>, IStringable
 {
     public static RespBulkString Null => new (null);
-    public override string JustGiveMeAFuckingString() => Encoding.UTF8.GetString(_value ?? "(nil)"u8);
+    public string JustGiveMeAFuckingString() => Encoding.UTF8.GetString(_value ?? "(nil)"u8);
     public override string ToString() => Encoding.UTF8.GetString(_value!);
 
     public override bool Equals(object? obj) => obj is RespBulkString other && _value.AsSpan().SequenceEqual(other._value);

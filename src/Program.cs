@@ -3,6 +3,7 @@ using System.Net.Sockets;
 using CodeCrafters.Redis.Commands;
 using CodeCrafters.Redis.Comparers;
 using CodeCrafters.Redis.Resp;
+using CodeCrafters.Redis.Stream;
 using Type = CodeCrafters.Redis.Commands.Type;
 
 namespace CodeCrafters.Redis;
@@ -11,6 +12,7 @@ internal abstract class Program
 {
     internal static readonly Dictionary<RespBulkString, (RespBulkString, DateTime)> Variables = new (new RespBulkStringComparer());
     internal static readonly Dictionary<RespBulkString, List<RespToken>> Lists = new(new RespBulkStringComparer());
+    internal static readonly Dictionary<RespBulkString, RedisStream> Streams = new(new RespBulkStringComparer());
     
     private static async Task Main()
     {
@@ -55,6 +57,7 @@ internal abstract class Program
                             "lpop" => await LPop.ExecuteAsync(input),
                             "blpop" => await BLPop.ExecuteAsync(input),
                             "type" => await Type.ExecuteAsync(input),
+                            "xadd" => await XAdd.ExecuteAsync(input),
                             _ => throw new NotImplementedException(command.ToString().ToLowerInvariant())
                         };
 
