@@ -50,24 +50,27 @@ internal abstract class XAdd : ICommand
         string entryString = entryId.JustGiveMeAFuckingString();
         if (!entryString.Contains('*')) { return EntryId.Parse(entryId); }
         
-        // if there's a '-', then it's an autogenerate sequence
-        if (entryString.Contains('-'))
+        // if it's just '*', it's autogenerate everything. So let's cheat, and generate the milliseconds
+        // and adjust the input, and then fail through to the other handling below.
+        if (entryString == "*")
         {
-            long milliseconds = long.Parse(entryString.Split('-').First());
-            if (milliseconds == 0) return new EntryId(0, 1);
-            
-            // okay, let's see if there's a stream entry with that milliseconds. If there's not, the sequence we want is 0.
-            // if there is, we get the max sequence and increment it by one.
-            if (!Streams.TryGetValue(streamName, out RedisStream? stream)) return new EntryId(milliseconds, 0);
-            EntryId latestEntry = stream.Entries.Last().Key;
-            
-            // if the milliseconds supplied is more than the milliseconds of the latest, return milliseconds,0
-            if (milliseconds > latestEntry.Milliseconds) return new EntryId(milliseconds, 0);
-            
-            return new EntryId(milliseconds, latestEntry.Sequence + 1);
+            // get the unix millisecond timestamp
+            entryString = $"{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString()}-*";
         }
         
-        throw new NotSupportedException($"Unknown entry ID '{entryId}'");
+        long milliseconds = long.Parse(entryString.Split('-').First());
+        if (milliseconds == 0) return new EntryId(0, 1);
+        
+        // okay, let's see if there's a stream entry with that milliseconds. If there's not, the sequence we want is 0.
+        // if there is, we get the max sequence and increment it by one.
+        if (!Streams.TryGetValue(streamName, out RedisStream? stream)) return new EntryId(milliseconds, 0);
+        EntryId latestEntry = stream.Entries.Last().Key;
+        
+        // if the milliseconds supplied is more than the milliseconds of the latest, return milliseconds,0
+        if (milliseconds > latestEntry.Milliseconds) return new EntryId(milliseconds, 0);
+        
+        return new EntryId(milliseconds, latestEntry.Sequence + 1);
+    
     }
 
     private static bool NotZeroZero(RespBulkString streamName, EntryId entryId) => !(entryId is { Milliseconds: 0, Sequence: 0 });
