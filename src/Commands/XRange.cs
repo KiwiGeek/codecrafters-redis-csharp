@@ -19,6 +19,7 @@ public class XRange : ICommand
         RespBulkString endEntry = (RespBulkString)input.Items.ElementAt(3);
         
         if (startEntry.JustGiveMeAFuckingString().Equals("-")) startEntry = RespBulkString.FromString("0-1");
+        if (endEntry.JustGiveMeAFuckingString().Equals("+")) endEntry = RespBulkString.FromString($"{long.MaxValue}-{long.MaxValue}");
 
         if (!Streams.TryGetValue(streamName, out RedisStream? redisStream)) 
             return Task.FromResult(RespArray.Null.ToRespBytes());
