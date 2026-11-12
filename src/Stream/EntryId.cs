@@ -13,6 +13,18 @@ public readonly record struct EntryId(long Milliseconds, long Sequence)
             ? result
             : Sequence.CompareTo(other.Sequence);
     }
+    
+    public static bool operator <(EntryId left, EntryId right)
+        => left.CompareTo(right) < 0;
+
+    public static bool operator >(EntryId left, EntryId right)
+        => left.CompareTo(right) > 0;
+
+    public static bool operator <=(EntryId left, EntryId right)
+        => left.CompareTo(right) <= 0;
+
+    public static bool operator >=(EntryId left, EntryId right)
+        => left.CompareTo(right) >= 0;
 
     public override string ToString() => $"{Milliseconds}-{Sequence}";
     public string JustGiveMeAFuckingString() => ToString();

@@ -58,6 +58,7 @@ internal abstract class Program
                             "blpop" => await BLPop.ExecuteAsync(input),
                             "type" => await Type.ExecuteAsync(input),
                             "xadd" => await XAdd.ExecuteAsync(input),
+                            "xrange" => await XRange.ExecuteAsync(input),
                             _ => throw new NotImplementedException(command.ToString().ToLowerInvariant())
                         };
 
