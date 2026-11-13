@@ -1,11 +1,10 @@
-﻿using System.ComponentModel.DataAnnotations;
-using CodeCrafters.Redis.Interfaces;
+﻿using CodeCrafters.Redis.Interfaces;
 using CodeCrafters.Redis.Resp;
 using CodeCrafters.Redis.Stream;
 
 namespace CodeCrafters.Redis.Commands;
 
-public class XRange : ICommand
+internal abstract class XRange : ICommand
 {
     
     private static readonly Dictionary<RespBulkString, RedisStream> Streams;

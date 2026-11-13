@@ -59,6 +59,7 @@ internal abstract class Program
                             "type" => await Type.ExecuteAsync(input),
                             "xadd" => await XAdd.ExecuteAsync(input),
                             "xrange" => await XRange.ExecuteAsync(input),
+                            "xread" => await XRead.ExecuteAsync(input),
                             _ => throw new NotImplementedException(command.ToString().ToLowerInvariant())
                         };
 
