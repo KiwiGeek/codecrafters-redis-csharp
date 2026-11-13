@@ -15,26 +15,31 @@ internal abstract class XRead : ICommand
     {
         await Task.Delay(1);
         
-        RespBulkString streamName = (RespBulkString)input.Items.ElementAt(2);
-        EntryId start = EntryId.Parse(((RespBulkString)input.Items.ElementAt(3)).JustGiveMeAFuckingString().Contains('-') 
-            ? (RespBulkString)input.Items.ElementAt(3) 
-            : RespBulkString.FromString($"{input.Items.ElementAt(3)}-0"));
-        if (!Streams.TryGetValue(streamName, out RedisStream? redisStream)) return RespArray.Null.ToRespBytes();
-        
         RespArray results = new RespArray([]);
+        
+        int numberOfStreams = (input.Items.Count - 1) / 2;
 
-        List<(RespBulkString streamName, RedisStream stream)> streams = [];
+        List<(RespBulkString streamName, EntryId startId, RedisStream stream)> streams = [];
         
         // don't append, cos multiple streams are coming.
-        streams.Add((streamName, redisStream));
+        for (int i = 2; i < 2 + numberOfStreams; i++)
+        {
+            RespBulkString streamName = (RespBulkString)input.Items.ElementAt(i);
+            if (!Streams.TryGetValue(streamName, out RedisStream? redisStream)) return RespArray.Null.ToRespBytes();
+            EntryId start = EntryId.Parse(((RespBulkString)input.Items.ElementAt(i+numberOfStreams)).JustGiveMeAFuckingString().Contains('-') 
+                 ? (RespBulkString)input.Items.ElementAt(i+numberOfStreams) 
+                 : RespBulkString.FromString($"{input.Items.ElementAt(i+numberOfStreams)}-0"));
+                
+            streams.Add((streamName, start, redisStream));
+        }
 
-        foreach ((RespBulkString streamName, RedisStream stream) rs in streams)
+        foreach ((RespBulkString streamName, EntryId start, RedisStream stream) rs in streams)
         {
             RespArray stream = new RespArray([]);
-            stream.Items.Add(streamName);
+            stream.Items.Add(rs.streamName);
             
             IEnumerable<KeyValuePair<EntryId, List<(RespBulkString Field, RespBulkString Value)>>> b =
-                redisStream.Entries.Where(f => f.Key >= start);
+                rs.stream.Entries.Where(f => f.Key >= rs.start);
 
             RespArray arrayOfEntries = new RespArray([]);
             
