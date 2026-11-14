@@ -57,7 +57,7 @@ internal abstract class XRead : ICommand
         
         bool needToBlock = blockingRequested;
         
-        Array results = new();
+        Array results = [];
         
         int numberOfStreams = (input.Items.Count - 1) / 2;
 
@@ -67,9 +67,21 @@ internal abstract class XRead : ICommand
         {
             BulkString streamName = (BulkString)input.Items.ElementAt(i);
             if (!Streams.TryGetValue(streamName, out RedisStream? redisStream)) return Array.Null;
-            EntryId start = EntryId.Parse(((BulkString)input.Items.ElementAt(i+numberOfStreams)).ToString().Contains('-') 
+            
+            EntryId start;
+            // handle "$" as a start point.
+            if (input.Items.ElementAt(i + numberOfStreams).ToString().Equals("$"))
+            {
+                // we need to find the current max value in that list.
+                start = redisStream.Entries.Last().Key;
+            }
+            else
+            {
+                start = EntryId.Parse(((BulkString)input.Items.ElementAt(i+numberOfStreams)).ToString().Contains('-') 
                  ? (BulkString)input.Items.ElementAt(i+numberOfStreams) 
                  : BulkString.FromString($"{input.Items.ElementAt(i+numberOfStreams)}-0"));
+            }
+            
             start = new EntryId(start.Milliseconds, start.Sequence + 1);
             streams.Add((streamName, start, redisStream));
         }
