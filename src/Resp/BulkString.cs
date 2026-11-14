@@ -1,20 +1,18 @@
 ﻿using System.Text;
-using CodeCrafters.Redis.Interfaces;
 
 namespace CodeCrafters.Redis.Resp;
 
-public sealed class RespBulkString : RespToken<byte[]>, IRespDecodable<RespBulkString>, IStringable
+public sealed class BulkString : Token<byte[]>, IRespDecodable<BulkString>
 {
-    public static RespBulkString Null => new (null);
-    public string JustGiveMeAFuckingString() => Encoding.UTF8.GetString(_value ?? "(nil)"u8);
+    public static BulkString Null => new (null);
     public override string ToString() => Encoding.UTF8.GetString(_value!);
 
-    public override bool Equals(object? obj) => obj is RespBulkString other && _value.AsSpan().SequenceEqual(other._value);
+    public override bool Equals(object? obj) => obj is BulkString other && _value.AsSpan().SequenceEqual(other._value);
     public override int GetHashCode()
     {
         HashCode hash = new();
 
-        foreach (byte b in _value)
+        foreach (byte b in _value!)
             hash.Add(b);
 
         return hash.ToHashCode();
@@ -22,7 +20,7 @@ public sealed class RespBulkString : RespToken<byte[]>, IRespDecodable<RespBulkS
 
     private readonly byte[]? _value;
 
-    private RespBulkString(byte[]? value)
+    private BulkString(byte[]? value)
     {
         _value = value;
     }
@@ -51,16 +49,20 @@ public sealed class RespBulkString : RespToken<byte[]>, IRespDecodable<RespBulkS
     }
 
 
-    public static RespBulkString FromString(string? input)
+    public static BulkString FromString(string? input)
     {
         if (input == null) return Null;
-        return new RespBulkString(Encoding.UTF8.GetBytes(input));
+        return new BulkString(Encoding.UTF8.GetBytes(input));
     }
     
-    public static RespBulkString Decode(ReadOnlySpan<byte> data, ref int offset)
+    public static BulkString Decode(ReadOnlySpan<byte> data, ref int offset)
     {
-        // todo: Handle decoding RespNullBulkString
-        
+        if (data[offset..].StartsWith("$-1\r\n"u8))
+        {
+            offset += 5;
+            return Null;
+        }
+
         offset++;       // consume the $
         int length = RespUtilities.ReadLength(data, ref offset);
 
@@ -71,6 +73,6 @@ public sealed class RespBulkString : RespToken<byte[]>, IRespDecodable<RespBulkS
         }
 
         offset+=2;       // consume the \r\n
-        return new RespBulkString(result.ToArray());
+        return new BulkString(result.ToArray());
     }
 }

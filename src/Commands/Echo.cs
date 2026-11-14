@@ -1,13 +1,14 @@
 ﻿using CodeCrafters.Redis.Interfaces;
 using CodeCrafters.Redis.Resp;
+using Array = CodeCrafters.Redis.Resp.Array;
 
 namespace CodeCrafters.Redis.Commands;
 
 internal abstract class Echo : ICommand 
 {
-    public static Task<byte[]> ExecuteAsync(RespArray input)
+    public static async Task<Token> ExecuteAsync(Array input)
     {
-        RespBulkString echoMessage = input.Items.ElementAt(1) as RespBulkString ?? throw new InvalidOperationException();
-        return Task.FromResult(echoMessage.ToRespBytes());
+        BulkString echoMessage = input.Items.ElementAt(1) as BulkString ?? throw new InvalidOperationException();
+        return echoMessage;
     }
 }

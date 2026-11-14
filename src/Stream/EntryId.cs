@@ -4,7 +4,7 @@ using CodeCrafters.Redis.Resp;
 namespace CodeCrafters.Redis.Stream;
 
 public readonly record struct EntryId(long Milliseconds, long Sequence)
-    : IComparable<EntryId>, IStringable
+    : IComparable<EntryId>
 {
     public int CompareTo(EntryId other)
     {
@@ -27,11 +27,14 @@ public readonly record struct EntryId(long Milliseconds, long Sequence)
         => left.CompareTo(right) >= 0;
 
     public override string ToString() => $"{Milliseconds}-{Sequence}";
-    public string JustGiveMeAFuckingString() => ToString();
     
-    public static EntryId Parse(RespBulkString entryId)
+    public static implicit operator string(EntryId id) => id.ToString();
+    
+    public static implicit operator Token(EntryId id) => BulkString.FromString(id.ToString()); 
+    
+    public static EntryId Parse(BulkString entryId)
     {
-        string[] parts = entryId.JustGiveMeAFuckingString().Split('-');
+        string[] parts = entryId.ToString().Split('-');
 
         return new EntryId(
             long.Parse(parts[0]),

@@ -1,8 +1,9 @@
 ﻿using CodeCrafters.Redis.Resp;
+using Array = CodeCrafters.Redis.Resp.Array;
 
 namespace CodeCrafters.Redis.Interfaces;
 
 public interface ICommand
 {
-    static abstract Task<byte[]> ExecuteAsync(RespArray input);
+    static abstract Task<Token> ExecuteAsync(Array input);
 }

@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 public class SearchableQueue<T>
 {
-    private readonly LinkedList<T> _list = new LinkedList<T>();
+    private readonly LinkedList<T> _list = new ();
 
     /// Enqueue item at the end
     public void Enqueue(T item) => _list.AddLast(item);
@@ -16,12 +16,12 @@ public class SearchableQueue<T>
         if (_list.Count == 0)
             throw new InvalidOperationException("Queue is empty.");
 
-        var value = _list.First.Value;
+        T value = _list.First!.Value;
         _list.RemoveFirst();
         return value;
     }
 
-    /// Dequeue earliest item matching a predicate
+    /// Dequeue first item matching a predicate
     public T? DequeueWhere(Func<T, bool> predicate)
     {
         if (predicate == null) throw new ArgumentNullException(nameof(predicate));
@@ -46,7 +46,7 @@ public class SearchableQueue<T>
     {
         if (_list.Count == 0)
             throw new InvalidOperationException("Queue is empty.");
-        return _list.First.Value;
+        return _list.First!.Value;
     }
 
     public int Count => _list.Count;
@@ -54,14 +54,14 @@ public class SearchableQueue<T>
     /// Remove all items matching a predicate (no return)
     public int RemoveAllWhere(Func<T, bool> predicate)
     {
-        if (predicate == null) throw new ArgumentNullException(nameof(predicate));
+        ArgumentNullException.ThrowIfNull(predicate);
 
         int removedCount = 0;
-        var node = _list.First;
+        LinkedListNode<T>? node = _list.First;
 
         while (node != null)
         {
-            var nextNode = node.Next; // store next before removal
+            LinkedListNode<T>? nextNode = node.Next; // store next before removal
             if (predicate(node.Value))
             {
                 _list.Remove(node);

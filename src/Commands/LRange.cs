@@ -1,5 +1,6 @@
 ﻿using CodeCrafters.Redis.Interfaces;
 using CodeCrafters.Redis.Resp;
+using Array = CodeCrafters.Redis.Resp.Array;
 
 namespace CodeCrafters.Redis.Commands;
 
@@ -11,13 +12,13 @@ internal abstract class LRange : ICommand
         Lists = Program.Lists;
     }
     
-    private static readonly Dictionary<RespBulkString, List<RespToken>> Lists;
+    private static readonly Dictionary<BulkString, List<Token>> Lists;
     
-    public static Task<byte[]> ExecuteAsync(RespArray input)
+    public static async Task<Token> ExecuteAsync(Array input)
     {
-        RespBulkString listName = input.Items.ElementAt(1) as RespBulkString ?? throw new InvalidOperationException();
-        if (!Lists.TryGetValue(listName, out List<RespToken>? list)) return Task.FromResult(RespArray.Empty.ToRespBytes());
-        RespArray results = new ([]);
+        BulkString listName = input.Items.ElementAt(1) as BulkString ?? throw new InvalidOperationException();
+        Array results = new ();
+        if (!Lists.TryGetValue(listName, out List<Token>? list)) return results;
         int startRangeIndex = int.Parse(input.Items.ElementAt(2).ToString()!);
         int endRangeIndex =  int.Parse(input.Items.ElementAt(3).ToString()!);
         if (startRangeIndex < 0) startRangeIndex = list.Count + startRangeIndex;
@@ -30,9 +31,9 @@ internal abstract class LRange : ICommand
             }
             catch
             {
-                // ignored, it's an out of index probably.
+                // ignored, it's an out of index, probably.
             }
         }
-        return Task.FromResult(results.ToRespBytes());
+        return results;
     }
 }

@@ -4,5 +4,5 @@ namespace CodeCrafters.Redis.Stream;
 
 public class RedisStream
 {
-    public SortedDictionary<EntryId, List<(RespBulkString Field, RespBulkString Value)>> Entries { get; } = [];
+    public SortedDictionary<EntryId, List<(BulkString Field, BulkString Value)>> Entries { get; } = [];
 }

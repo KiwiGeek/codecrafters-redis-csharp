@@ -1,5 +1,6 @@
 ﻿using CodeCrafters.Redis.Interfaces;
 using CodeCrafters.Redis.Resp;
+using Array = CodeCrafters.Redis.Resp.Array;
 
 namespace CodeCrafters.Redis.Commands;
 
@@ -10,21 +11,20 @@ internal abstract class RPush : ICommand
         Lists = Program.Lists;
     }
 
-    private static readonly Dictionary<RespBulkString, List<RespToken>> Lists;
+    private static readonly Dictionary<BulkString, List<Token>> Lists;
     
-    public static Task<byte[]> ExecuteAsync(RespArray input)
+    public static async Task<Token> ExecuteAsync(Array input)
     {
-        RespBulkString listName = input.Items.ElementAt(1) as RespBulkString ?? throw new InvalidOperationException();
+        BulkString listName = input.Items.ElementAt(1) as BulkString ?? throw new InvalidOperationException();
         if (!Lists.ContainsKey(listName)) { Lists.Add(listName, []); }
-        List<RespToken> list = Lists[listName];
+        List<Token> list = Lists[listName];
         int itemsWeAddedWhichWereConsumed = 0;
         for (int index = 2; index < input.Items.Count; index++)
         {
-            RespToken value = input.Items.ElementAt(index);
+            Token value = input.Items.ElementAt(index);
             list.Add(value);
-            if (BLPop.GotListItem(listName)) itemsWeAddedWhichWereConsumed++;
+            if (BlPop.GotListItem(listName)) itemsWeAddedWhichWereConsumed++;
         }
-        return Task.FromResult(new RespInteger(Lists[listName].Count + itemsWeAddedWhichWereConsumed).ToRespBytes());
-
+        return Lists[listName].Count + itemsWeAddedWhichWereConsumed;
     }
 }

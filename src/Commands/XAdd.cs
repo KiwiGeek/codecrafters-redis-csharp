@@ -1,27 +1,28 @@
 ﻿using CodeCrafters.Redis.Interfaces;
 using CodeCrafters.Redis.Resp;
 using CodeCrafters.Redis.Stream;
+using Array = CodeCrafters.Redis.Resp.Array;
 
 namespace CodeCrafters.Redis.Commands;
 
 internal abstract class XAdd : ICommand
 {
-    private static readonly Dictionary<RespBulkString, RedisStream> Streams;
+    private static readonly Dictionary<BulkString, RedisStream> Streams;
     
     static XAdd() { Streams = Program.Streams; }
     
-    public static Task<byte[]> ExecuteAsync(RespArray input)
+    public static async Task<Token> ExecuteAsync(Array input)
     {
-        RespBulkString streamName = (RespBulkString)input.Items.ElementAt(1);
-        EntryId entryId = GetEntryId(streamName, (RespBulkString)input.Items.ElementAt(2));
-        if (!NotZeroZero(streamName, entryId)) return Task.FromResult(new RespSimpleError("ERR The ID specified in XADD must be greater than 0-0").ToRespBytes()); 
-        if (!ValidEntryId(streamName, entryId)) return Task.FromResult(new RespSimpleError("ERR The ID specified in XADD is equal or smaller than the target stream top item").ToRespBytes());
+        BulkString streamName = (BulkString)input.Items.ElementAt(1);
+        EntryId entryId = GetEntryId(streamName, (BulkString)input.Items.ElementAt(2));
+        if (!NotZeroZero(streamName, entryId)) return new SimpleError("ERR The ID specified in XADD must be greater than 0-0"); 
+        if (!ValidEntryId(streamName, entryId)) return new SimpleError("ERR The ID specified in XADD is equal or smaller than the target stream top item");
         
-        List<(RespBulkString key, RespBulkString value)> keyValueTuples = [];
-        foreach (RespToken[] pair in input.Items.Skip(3).Chunk(2))
+        List<(BulkString key, BulkString value)> keyValueTuples = [];
+        foreach (Token[] pair in input.Items.Skip(3).Chunk(2))
         {
-            RespBulkString field = pair[0] as RespBulkString ?? throw new NullReferenceException();
-            RespBulkString value = pair[1] as RespBulkString ?? throw new NullReferenceException();
+            BulkString field = pair[0] as BulkString ?? throw new NullReferenceException();
+            BulkString value = pair[1] as BulkString ?? throw new NullReferenceException();
             keyValueTuples.Add((field, value));
         }
 
@@ -36,10 +37,11 @@ internal abstract class XAdd : ICommand
             Streams.Add(streamName, newStream);
         }
 
-        return Task.FromResult(RespBulkString.FromString(entryId.JustGiveMeAFuckingString()).ToRespBytes());
+        XRead.GotStreamItem(streamName);
+        return entryId;
     }
 
-    private static EntryId GetEntryId(RespBulkString streamName, RespBulkString entryId)
+    private static EntryId GetEntryId(BulkString streamName, BulkString entryId)
     {
         // we have to determine the type of stream ID we were provided. It takes one of the following forms:
         // Explicit: 1526919030474-0
@@ -47,7 +49,7 @@ internal abstract class XAdd : ICommand
         // AutoGenerate: *
         
         // if there's no *, it's explicit.
-        string entryString = entryId.JustGiveMeAFuckingString();
+        string entryString = entryId.ToString();
         if (!entryString.Contains('*')) { return EntryId.Parse(entryId); }
         
         // if it's just '*', it's autogenerate everything. So let's cheat, and generate the milliseconds
@@ -73,9 +75,9 @@ internal abstract class XAdd : ICommand
     
     }
 
-    private static bool NotZeroZero(RespBulkString streamName, EntryId entryId) => !(entryId is { Milliseconds: 0, Sequence: 0 });
+    private static bool NotZeroZero(BulkString _, EntryId entryId) => !(entryId is { Milliseconds: 0, Sequence: 0 });
     
-    private static bool ValidEntryId(RespBulkString streamName, EntryId entryId)
+    private static bool ValidEntryId(BulkString streamName, EntryId entryId)
     {
         // are there any entries in the stream? If no, it's valid.
         if (!Streams.TryGetValue(streamName, out RedisStream? stream)) return true;

@@ -1,47 +1,47 @@
 ﻿using CodeCrafters.Redis.Interfaces;
 using CodeCrafters.Redis.Resp;
 using CodeCrafters.Redis.Stream;
+using Array = CodeCrafters.Redis.Resp.Array;
 
 namespace CodeCrafters.Redis.Commands;
 
 internal abstract class XRange : ICommand
 {
     
-    private static readonly Dictionary<RespBulkString, RedisStream> Streams;
+    private static readonly Dictionary<BulkString, RedisStream> Streams;
     
     static XRange() { Streams = Program.Streams; }
     
-    public static Task<byte[]> ExecuteAsync(RespArray input)
+    public static async Task<Token> ExecuteAsync(Array input)
     {
-        RespBulkString streamName = (RespBulkString)input.Items.ElementAt(1);
-        RespBulkString startEntry = (RespBulkString)input.Items.ElementAt(2);
-        RespBulkString endEntry = (RespBulkString)input.Items.ElementAt(3);
+        BulkString streamName = (BulkString)input.Items.ElementAt(1);
+        BulkString startEntry = (BulkString)input.Items.ElementAt(2);
+        BulkString endEntry = (BulkString)input.Items.ElementAt(3);
         
-        if (startEntry.JustGiveMeAFuckingString().Equals("-")) startEntry = RespBulkString.FromString("0-1");
-        if (endEntry.JustGiveMeAFuckingString().Equals("+")) endEntry = RespBulkString.FromString($"{long.MaxValue}-{long.MaxValue}");
+        if (startEntry.ToString().Equals("-")) startEntry = BulkString.FromString("0-1");
+        if (endEntry.ToString().Equals("+")) endEntry = BulkString.FromString($"{long.MaxValue}-{long.MaxValue}");
 
-        if (!Streams.TryGetValue(streamName, out RedisStream? redisStream)) 
-            return Task.FromResult(RespArray.Null.ToRespBytes());
+        if (!Streams.TryGetValue(streamName, out RedisStream? redisStream)) return Array.Null;
 
-        EntryId start = EntryId.Parse(startEntry.JustGiveMeAFuckingString().Contains('-') 
+        EntryId start = EntryId.Parse(startEntry.ToString().Contains('-') 
             ? startEntry 
-            : RespBulkString.FromString($"{startEntry}-0"));
+            : BulkString.FromString($"{startEntry}-0"));
 
-        EntryId end = EntryId.Parse(startEntry.JustGiveMeAFuckingString().Contains('-')
+        EntryId end = EntryId.Parse(startEntry.ToString().Contains('-')
             ? endEntry
-            : RespBulkString.FromString($"{endEntry}-{long.MaxValue}"));
+            : BulkString.FromString($"{endEntry}-{long.MaxValue}"));
 
-        RespArray results = new RespArray([]);
+        Array results = new();
 
-        IEnumerable<KeyValuePair<EntryId, List<(RespBulkString Field, RespBulkString Value)>>> b =
+        IEnumerable<KeyValuePair<EntryId, List<(BulkString Field, BulkString Value)>>> b =
             redisStream.Entries.Where(f => f.Key >= start && f.Key <= end);
 
-        foreach (KeyValuePair<EntryId, List<(RespBulkString Field, RespBulkString Value)>> entry in b)
+        foreach (KeyValuePair<EntryId, List<(BulkString Field, BulkString Value)>> entry in b)
         {
-            RespArray thisEntry = new RespArray([]);
-            thisEntry.Items.Add(RespBulkString.FromString(entry.Key.ToString()));
-            RespArray entries = new RespArray([]);
-            foreach ((RespBulkString inField, RespBulkString inValue) in entry.Value)
+            Array thisEntry = new();
+            thisEntry.Items.Add(BulkString.FromString(entry.Key.ToString()));
+            Array entries = new();
+            foreach ((BulkString inField, BulkString inValue) in entry.Value)
             {
                 entries.Items.Add(inField);
                 entries.Items.Add(inValue);
@@ -50,7 +50,6 @@ internal abstract class XRange : ICommand
             results.Items.Add(thisEntry);
         }
         
-        
-        return Task.FromResult(results.ToRespBytes());
+        return results;
     }
 }

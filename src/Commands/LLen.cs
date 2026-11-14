@@ -1,24 +1,20 @@
 ﻿using CodeCrafters.Redis.Interfaces;
 using CodeCrafters.Redis.Resp;
+using Array = CodeCrafters.Redis.Resp.Array;
 
 namespace CodeCrafters.Redis.Commands;
 
-public class LLen : ICommand
+internal abstract class LLen : ICommand
 {
-    static LLen()
+    static LLen() { Lists = Program.Lists; }
+
+    private static readonly Dictionary<BulkString, List<Token>> Lists;
+    
+    public static async Task<Token> ExecuteAsync(Array input)
     {
-        Lists = Program.Lists;
-    }
-
-    private static readonly Dictionary<RespBulkString, List<RespToken>> Lists;
-
-
-    public static Task<byte[]> ExecuteAsync(RespArray input)
-    {
-        RespBulkString listName = input.Items.ElementAt(1) as RespBulkString ?? throw new InvalidOperationException();
-        if (!Lists.TryGetValue(listName, out List<RespToken>? list)) return Task.FromResult(new RespInteger(0).ToRespBytes());
-        
-        return Task.FromResult(new RespInteger(list.Count).ToRespBytes());
-        
+        BulkString listName = input.Items.ElementAt(1) as BulkString ?? throw new InvalidOperationException();
+        return !Lists.TryGetValue(listName, out List<Token>? list) 
+            ? new Integer(0) 
+            : new Integer(list.Count);
     }
 }

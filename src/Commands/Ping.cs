@@ -1,12 +1,13 @@
 ﻿using CodeCrafters.Redis.Interfaces;
 using CodeCrafters.Redis.Resp;
+using Array = CodeCrafters.Redis.Resp.Array;
 
 namespace CodeCrafters.Redis.Commands;
 
 internal abstract class Ping : ICommand
 {
-    public static Task<byte[]> ExecuteAsync(RespArray input)
+    public static async Task<Token> ExecuteAsync(Array input)
     {
-        return Task.FromResult("+PONG\r\n"u8.ToArray());
+        return new SimpleString("PONG");
     }
 }

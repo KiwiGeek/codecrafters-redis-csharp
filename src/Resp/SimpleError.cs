@@ -1,14 +1,12 @@
 ﻿using System.Text;
-using CodeCrafters.Redis.Interfaces;
 
 namespace CodeCrafters.Redis.Resp;
 
-public sealed class RespSimpleError(string? value) : RespToken<string?>, IRespDecodable<RespSimpleError>, IStringable
+public sealed class SimpleError(string? value) : Token<string?>, IRespDecodable<SimpleError>
 {
     public override byte[] ToRespBytes()=> Encoding.UTF8.GetBytes($"-{value}\r\n");
-    public string JustGiveMeAFuckingString() => value ?? "(nil)";
     
-    public static RespSimpleError Decode(ReadOnlySpan<byte> data, ref int offset)
+    public static SimpleError Decode(ReadOnlySpan<byte> data, ref int offset)
     {
         offset++;               // consume +
         StringBuilder sb = new();
@@ -18,7 +16,7 @@ public sealed class RespSimpleError(string? value) : RespToken<string?>, IRespDe
         }
 
         offset += 2; // consume \r\n
-        return new RespSimpleError(sb.ToString());
+        return new SimpleError(sb.ToString());
     }
     
 }

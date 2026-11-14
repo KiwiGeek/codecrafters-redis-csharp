@@ -4,15 +4,16 @@ using CodeCrafters.Redis.Commands;
 using CodeCrafters.Redis.Comparers;
 using CodeCrafters.Redis.Resp;
 using CodeCrafters.Redis.Stream;
+using Array = CodeCrafters.Redis.Resp.Array;
 using Type = CodeCrafters.Redis.Commands.Type;
 
 namespace CodeCrafters.Redis;
 
 internal abstract class Program
 {
-    internal static readonly Dictionary<RespBulkString, (RespBulkString, DateTime)> Variables = new (new RespBulkStringComparer());
-    internal static readonly Dictionary<RespBulkString, List<RespToken>> Lists = new(new RespBulkStringComparer());
-    internal static readonly Dictionary<RespBulkString, RedisStream> Streams = new(new RespBulkStringComparer());
+    internal static readonly Dictionary<BulkString, (BulkString, DateTime)> Variables = new (new BulkStringComparer());
+    internal static readonly Dictionary<BulkString, List<Token>> Lists = new(new BulkStringComparer());
+    internal static readonly Dictionary<BulkString, RedisStream> Streams = new(new BulkStringComparer());
     
     private static async Task Main()
     {
@@ -41,8 +42,8 @@ internal abstract class Program
 
                     try
                     {
-                        RespArray input = RespDecoder.Decode(buffer[..length]) as RespArray ?? throw new InvalidOperationException();
-                        RespBulkString command = input.Items.First() as RespBulkString ?? throw new InvalidOperationException();
+                        Array input = RespDecoder.Decode(buffer[..length]) as Array ?? throw new InvalidOperationException();
+                        BulkString command = input.Items.First() as BulkString ?? throw new InvalidOperationException();
 
                         byte[] response = command.ToString().ToLowerInvariant() switch
                         {
@@ -55,12 +56,12 @@ internal abstract class Program
                             "lpush" => await LPush.ExecuteAsync(input),
                             "llen" => await LLen.ExecuteAsync(input),
                             "lpop" => await LPop.ExecuteAsync(input),
-                            "blpop" => await BLPop.ExecuteAsync(input),
+                            "blpop" => await BlPop.ExecuteAsync(input),
                             "type" => await Type.ExecuteAsync(input),
                             "xadd" => await XAdd.ExecuteAsync(input),
                             "xrange" => await XRange.ExecuteAsync(input),
                             "xread" => await XRead.ExecuteAsync(input),
-                            _ => throw new NotImplementedException(command.ToString().ToLowerInvariant())
+                            _ => throw new InvalidOperationException(command.ToString().ToLowerInvariant())
                         };
 
                         await client.SendAsync(response);

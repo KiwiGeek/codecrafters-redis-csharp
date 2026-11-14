@@ -1,5 +1,6 @@
 ﻿using CodeCrafters.Redis.Interfaces;
 using CodeCrafters.Redis.Resp;
+using Array = CodeCrafters.Redis.Resp.Array;
 
 namespace CodeCrafters.Redis.Commands;
 
@@ -10,23 +11,23 @@ internal abstract class LPop : ICommand
         Lists = Program.Lists;
     }
 
-    private static readonly Dictionary<RespBulkString, List<RespToken>> Lists;
+    private static readonly Dictionary<BulkString, List<Token>> Lists;
     
-    public static Task<byte[]> ExecuteAsync(RespArray input)
+    public static async Task<Token> ExecuteAsync(Array input)
     {
-        RespBulkString listName = input.Items.ElementAt(1) as RespBulkString ?? throw new InvalidOperationException();
+        BulkString listName = input.Items.ElementAt(1) as BulkString ?? throw new InvalidOperationException();
         if (!Lists.ContainsKey(listName)) { Lists.Add(listName, []); }
-        List<RespToken> list = Lists[listName];
+        List<Token> list = Lists[listName];
         // single item
         if (input.Items.Count == 2)
         {
-            RespToken result = list.First();
+            Token result = list.First();
             list.RemoveAt(0);
-            return Task.FromResult(result.ToRespBytes());
+            return result;
         }
 
-        long numberToPop = Convert.ToInt64(((IStringable)input.Items[2]).JustGiveMeAFuckingString());
-        RespArray results = new RespArray([]);
+        long numberToPop = Convert.ToInt64((input.Items[2]).ToString());
+        Array results = new();
         for (int i = 0; i < numberToPop; i++)
         {
             try
@@ -40,7 +41,7 @@ internal abstract class LPop : ICommand
             }
         }
 
-        return Task.FromResult(results.ToRespBytes());
+        return results;
 
 
     }

@@ -3,26 +3,26 @@
 public static class RespDecoder
 {
 
-    public static RespToken Decode(byte[] bytes)
+    public static Token Decode(byte[] bytes)
     {
         int offset = 0;
         return Decode(bytes, ref offset);
     }
 
-    public static RespToken Decode(byte[] bytes, ref int offset)
+    public static Token Decode(byte[] bytes, ref int offset)
     {
         return bytes[offset] switch
         {
-            (byte)':' => RespInteger.Decode(bytes, ref offset),
-            (byte)'$' => RespBulkString.Decode(bytes, ref offset),
-            (byte)'*' => RespArray.Decode(bytes, ref offset),
-            (byte)'+' => RespSimpleString.Decode(bytes, ref offset),
-            (byte)'-' => RespSimpleError.Decode(bytes, ref offset),
+            (byte)':' => Integer.Decode(bytes, ref offset),
+            (byte)'$' => BulkString.Decode(bytes, ref offset),
+            (byte)'*' => Array.Decode(bytes, ref offset),
+            (byte)'+' => SimpleString.Decode(bytes, ref offset),
+            (byte)'-' => SimpleError.Decode(bytes, ref offset),
             _ => throw new FormatException("Unknown Resp Token")
         };
     }
 
-    public static bool TryDecode(ReadOnlySpan<byte> bytes, out RespToken? token)
+    public static bool TryDecode(ReadOnlySpan<byte> bytes, out Token? token)
     {
         try
         {

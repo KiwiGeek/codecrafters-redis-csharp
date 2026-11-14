@@ -1,14 +1,15 @@
 ﻿using CodeCrafters.Redis.Resp;
+using Array = CodeCrafters.Redis.Resp.Array;
 
 namespace CodeCrafters.Redis.Classes;
 
-public class BLPopBlockedRequest
+internal class BlPopBlockedRequest
 {
-    public TaskCompletionSource<byte[]> CompletionSource { get;  }
+    internal TaskCompletionSource<Token> CompletionSource { get;  }
     private TimeSpan Timespan { get;  }
-    public List<RespBulkString> ListKeys { get; }
+    internal List<BulkString> ListKeys { get; }
 
-    public BLPopBlockedRequest(TaskCompletionSource<byte[]> completionSource, TimeSpan timespan, List<RespBulkString> listKeys)
+    internal BlPopBlockedRequest(TaskCompletionSource<Token> completionSource, TimeSpan timespan, List<BulkString> listKeys)
     {
         CompletionSource = completionSource;
         Timespan = timespan;
@@ -24,7 +25,7 @@ public class BLPopBlockedRequest
     {
         Task wait = Task.Delay(Timespan);
         await Task.WhenAny(wait, CompletionSource.Task);
-        CompletionSource.TrySetResult(RespArray.Null.ToRespBytes());
+        CompletionSource.TrySetResult(Array.Null);
     }
     
 }
