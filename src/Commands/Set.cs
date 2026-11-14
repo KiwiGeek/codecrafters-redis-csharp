@@ -8,12 +8,25 @@ internal abstract class Set : ICommand
 {
     static Set() { Variables = Program.Variables; }
     
-    private static readonly Dictionary<BulkString, (BulkString, DateTime)> Variables;
+    private static readonly Dictionary<BulkString, (Token, DateTime)> Variables;
 
     public static async Task<Token> ExecuteAsync(Array input)
     {
         BulkString key = input.Items.ElementAt(1) as BulkString ?? throw new InvalidOperationException();
-        BulkString value = input.Items.ElementAt(2) as BulkString ?? throw new InvalidOperationException();
+
+        Token value;
+
+        string strValue = input.Items.ElementAt(2).ToString()!;
+        
+        if (long.TryParse(strValue, out _))
+        {
+            value = new Integer(Convert.ToInt64(input.Items.ElementAt(2).ToString()));
+        }
+        else
+        {
+            value = input.Items.ElementAt(2) as BulkString ?? throw new InvalidOperationException();
+        }
+        
         TimeSpan? timeToLive = null;
 
         Token? exToken = input.Items.FirstOrDefault(f => (((BulkString)f).ToString().Equals("ex", StringComparison.OrdinalIgnoreCase)));

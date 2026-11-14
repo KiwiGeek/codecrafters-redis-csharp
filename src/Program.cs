@@ -11,7 +11,7 @@ namespace CodeCrafters.Redis;
 
 internal abstract class Program
 {
-    internal static readonly Dictionary<BulkString, (BulkString, DateTime)> Variables = new (new BulkStringComparer());
+    internal static readonly Dictionary<BulkString, (Token, DateTime)> Variables = new (new BulkStringComparer());
     internal static readonly Dictionary<BulkString, List<Token>> Lists = new(new BulkStringComparer());
     internal static readonly Dictionary<BulkString, RedisStream> Streams = new(new BulkStringComparer());
     
@@ -61,6 +61,7 @@ internal abstract class Program
                             "xadd" => await XAdd.ExecuteAsync(input),
                             "xrange" => await XRange.ExecuteAsync(input),
                             "xread" => await XRead.ExecuteAsync(input),
+                            "incr" => await Incr.ExecuteAsync(input),
                             _ => throw new InvalidOperationException(command.ToString().ToLowerInvariant())
                         };
 
