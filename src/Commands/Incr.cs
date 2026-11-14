@@ -24,13 +24,17 @@ internal abstract class Incr : ICommand
         }
         else
         {
-            Integer integer = Variables[variableName].Item1 as Integer;
-            integer++;
-            (Token, DateTime) newValue = (new Integer(integer), Variables[variableName].Item2);
-            Variables[variableName] = newValue;
-            return integer;
+            Token value = Variables[variableName].Item1;
+
+            if (value is Integer integer)
+            {
+                integer++;
+                (Token, DateTime) newValue = (new Integer((Integer)integer), Variables[variableName].Item2);
+                Variables[variableName] = newValue;
+                return integer;
+            }
         }
 
-        return default;
+        return new SimpleError("ERR value is not an integer or out of range");
     }
 }
