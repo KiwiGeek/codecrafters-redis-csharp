@@ -14,6 +14,7 @@ internal abstract class Program
     internal static readonly Dictionary<BulkString, (Token, DateTime)> Variables = new (new BulkStringComparer());
     internal static readonly Dictionary<BulkString, List<Token>> Lists = new(new BulkStringComparer());
     internal static readonly Dictionary<BulkString, RedisStream> Streams = new(new BulkStringComparer());
+    internal static List<Array>? Transactions;
     
     private static async Task Main()
     {
@@ -43,6 +44,16 @@ internal abstract class Program
                     try
                     {
                         Array input = RespDecoder.Decode(buffer[..length]) as Array ?? throw new InvalidOperationException();
+                        
+                        // are we in a transaction state? If so, we add it to the transaction queue 
+                        // we'll worry about exec later.
+                        if (Transactions != null)
+                        {
+                            Transactions.Add(input);
+                            await client.SendAsync(new SimpleString("QUEUED").ToRespBytes());
+                            continue;
+                        }
+                        
                         BulkString command = input.Items.First() as BulkString ?? throw new InvalidOperationException();
 
                         byte[] response = command.ToString().ToLowerInvariant() switch
@@ -62,6 +73,7 @@ internal abstract class Program
                             "xrange" => await XRange.ExecuteAsync(input),
                             "xread" => await XRead.ExecuteAsync(input),
                             "incr" => await Incr.ExecuteAsync(input),
+                            "multi" => await Multi.ExecuteAsync(input),
                             _ => throw new InvalidOperationException(command.ToString().ToLowerInvariant())
                         };
 
