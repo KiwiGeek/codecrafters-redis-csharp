@@ -74,6 +74,7 @@ internal abstract class Program
                             "xread" => await XRead.ExecuteAsync(input),
                             "incr" => await Incr.ExecuteAsync(input),
                             "multi" => await Multi.ExecuteAsync(input),
+                            "exec" => await Exec.ExecuteAsync(input),
                             _ => throw new InvalidOperationException(command.ToString().ToLowerInvariant())
                         };
 
