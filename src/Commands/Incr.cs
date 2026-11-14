@@ -19,7 +19,8 @@ internal abstract class Incr : ICommand
         // see if Variables already contains 
         if (!Variables.ContainsKey(variableName))
         {
-            Variables.Add(variableName, (new Integer(1), DateTime.MinValue));
+            Variables.Add(variableName, (new Integer(1), DateTime.MaxValue));
+            return new Integer(1);
         }
         else
         {

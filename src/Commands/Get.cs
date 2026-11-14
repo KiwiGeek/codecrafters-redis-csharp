@@ -19,6 +19,6 @@ internal abstract class Get : ICommand
 
         return !Variables.TryGetValue(key, out (Token, DateTime) variable) 
             ? BulkString.Null
-            : variable.Item1;
+            : BulkString.FromString(variable.Item1.ToString());
     }
 }

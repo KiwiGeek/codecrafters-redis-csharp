@@ -24,5 +24,6 @@ public class Integer(long value) : Token<long>, IRespDecodable<Integer>
     public static implicit operator long(Integer value) => value._value;
     public static implicit operator Integer(long value) => new (value);
     public static implicit operator Integer(int value) => new (Convert.ToInt64(value));
+    public override string ToString() => _value.ToString();
     
 }
