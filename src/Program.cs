@@ -19,9 +19,11 @@ internal abstract class Program
     private static readonly Dictionary<BulkString, RedisStream> Streams = new(new BulkStringComparer());
     private static readonly Dictionary<string, CommandHandler> Commands = CommandHelpers.DiscoverCommands();
     
-    private static async Task Main()
+    private static async Task Main(string[] args)
     {
-        TcpListener server = new (IPAddress.Any, 6379);
+        CommandLineSettings cliSettings = CommandLineParser.Parse(args);
+        
+        TcpListener server = new (IPAddress.Any, cliSettings.Port);
         server.Start();
                 
         while (true)
