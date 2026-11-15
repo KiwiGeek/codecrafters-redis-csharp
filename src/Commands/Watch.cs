@@ -15,11 +15,21 @@ internal abstract class Watch : ICommand
         foreach (Token t in input.Items[1..])
         {
             BulkString key = t as BulkString;
-            Array fakeRequest = [];
-            fakeRequest.Items.Add(BulkString.FromString("get"));
-            fakeRequest.Items.Add(t);
-            Token currentValue = await Get.ExecuteAsync(fakeRequest, context);
-            context.WatchList.Add(key, currentValue);
+
+            if (context.Variables.ContainsKey(key))
+            {
+                Array fakeRequest = [];
+                fakeRequest.Items.Add(BulkString.FromString("get"));
+                fakeRequest.Items.Add(t);
+                Token currentValue = await Get.ExecuteAsync(fakeRequest, context);
+                context.WatchList.Add(key, currentValue);
+            }
+            else
+            {
+                context.WatchList.Add(key, null);
+            }
+            
+
         }
         
         return new SimpleString("OK");

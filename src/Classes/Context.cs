@@ -14,7 +14,7 @@ internal record Context
     internal required Dictionary<BulkString, (Token, DateTime)> Variables { get; init; }
     internal required Dictionary<BulkString, List<Token>> Lists { get; init; }
     internal required Dictionary<BulkString, RedisStream> Streams { get; init; }
-    internal required Dictionary<BulkString, Token> WatchList { get; init; }
+    internal required Dictionary<BulkString, Token?> WatchList { get; init; }
     internal required Dictionary<string, CommandHandler> Commands { get; init; }
 
 }

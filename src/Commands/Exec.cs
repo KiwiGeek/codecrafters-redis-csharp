@@ -19,7 +19,12 @@ internal abstract class Exec : ICommand
         {
             if (context.Variables.ContainsKey(key))
             {
-                if (context.WatchList[key].ToString() != context.Variables[key].Item1.ToString())
+             
+                // was it null and it's not now?
+                if (
+                       (context.WatchList[key] == null && context.Variables[key].Item1 != null) 
+                    || (context.WatchList[key].ToString() != context.Variables[key].Item1.ToString())
+                    )
                 {
                     context.Transactions = null;
                     return Array.Null;
