@@ -10,6 +10,7 @@ internal abstract class Discard : ICommand
     {
         if (context.Transactions == null) return new SimpleError("ERR DISCARD without MULTI");
         context.Transactions = null;
+        context.WatchList.Clear();
         return new SimpleString("OK");
     }
     

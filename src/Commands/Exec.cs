@@ -27,6 +27,7 @@ internal abstract class Exec : ICommand
                     )
                 {
                     context.Transactions = null;
+                    context.WatchList.Clear();
                     return Array.Null;
                 }
             }
@@ -43,6 +44,7 @@ internal abstract class Exec : ICommand
             transResult.Items.Add(transResponseToken);
         }
         context.Transactions = null;
+        context.WatchList.Clear();
         return new Array(transResult);
     }
     
