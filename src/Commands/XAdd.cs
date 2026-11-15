@@ -1,4 +1,5 @@
-﻿using CodeCrafters.Redis.Interfaces;
+﻿using CodeCrafters.Redis.Classes;
+using CodeCrafters.Redis.Interfaces;
 using CodeCrafters.Redis.Resp;
 using CodeCrafters.Redis.Stream;
 using Array = CodeCrafters.Redis.Resp.Array;
@@ -11,7 +12,7 @@ internal abstract class XAdd : ICommand
     
     static XAdd() { Streams = Program.Streams; }
     
-    public static async Task<Token> ExecuteAsync(Array input)
+    public static async Task<Token> ExecuteAsync(Array input, Context context)
     {
         BulkString streamName = (BulkString)input.Items.ElementAt(1);
         EntryId entryId = GetEntryId(streamName, (BulkString)input.Items.ElementAt(2));
@@ -37,7 +38,7 @@ internal abstract class XAdd : ICommand
             Streams.Add(streamName, newStream);
         }
 
-        XRead.GotStreamItem(streamName);
+        XRead.GotStreamItem(streamName, context);
         return entryId;
     }
 

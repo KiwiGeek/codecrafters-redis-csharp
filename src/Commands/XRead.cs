@@ -14,7 +14,7 @@ internal abstract class XRead : ICommand
     
     static XRead() { Streams = Program.Streams; }
 
-    public static void GotStreamItem(BulkString streamName)
+    public static void GotStreamItem(BulkString streamName, Context context)
     {
         // Clear out any expired queue items.
         BlockedQueue.RemoveAll(f=> f.CompletionSource.Task.IsCompleted);
@@ -33,13 +33,13 @@ internal abstract class XRead : ICommand
                 fakedRequest.Items.Add(BulkString.FromString("streams"));
                 fakedRequest.Items.Add(requestWeFound.streamName);
                 fakedRequest.Items.Add(BulkString.FromString(requestWeFound.start.ToString()));
-                Token result = ExecuteAsync(fakedRequest).Result;
+                Token result = ExecuteAsync(fakedRequest, context).Result;
                 request.CompletionSource.SetResult(result);
             }
         }
     }
     
-    public static async Task<Token> ExecuteAsync(Array input)
+    public static async Task<Token> ExecuteAsync(Array input, Context _)
     {
         await Task.Delay(1);
         

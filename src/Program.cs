@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Sockets;
+using CodeCrafters.Redis.Classes;
 using CodeCrafters.Redis.Commands;
 using CodeCrafters.Redis.Comparers;
 using CodeCrafters.Redis.Resp;
@@ -14,7 +15,6 @@ internal abstract class Program
     internal static readonly Dictionary<BulkString, (Token, DateTime)> Variables = new (new BulkStringComparer());
     internal static readonly Dictionary<BulkString, List<Token>> Lists = new(new BulkStringComparer());
     internal static readonly Dictionary<BulkString, RedisStream> Streams = new(new BulkStringComparer());
-    internal static List<Array>? Transactions;
     
     private static async Task Main()
     {
@@ -31,6 +31,11 @@ internal abstract class Program
 
     private static async Task BeginEventLoopAsync(Socket client)
     {
+        Context conn = new()
+        {
+            Listener = client
+        };
+        
         using (client)
         {
             try
@@ -47,26 +52,26 @@ internal abstract class Program
                         
                         // are we in a transaction state? If so, we add it to the transaction queue 
                         // Unless we just did an EXEC
-                        if (Transactions != null)
+                        if (conn.Transactions != null)
                         {
 
                             if (input.Items.First() is BulkString multiCommand
                                 && multiCommand.ToString().ToLowerInvariant() == "exec")
                             {
                                 Array transResult = [];
-                                foreach (Array t in Transactions)
+                                foreach (Array t in conn.Transactions)
                                 {
-                                    byte[] transResponse =await ExecuteCommand(t.First() as BulkString, t);
+                                    byte[] transResponse = await ExecuteCommand(t.First() as BulkString, t, conn);
                                     Token transResponseToken = RespDecoder.Decode(transResponse);
                                     transResult.Items.Add(transResponseToken);
                                 }
-                                Transactions = null;
+                                conn.Transactions = null;
                                 await client.SendAsync(new Array(transResult).ToRespBytes());
                                 continue;
                             }
                             else
                             {
-                                Transactions.Add(input);
+                                conn.Transactions.Add(input);
                                 await client.SendAsync(new SimpleString("QUEUED").ToRespBytes());
                                 continue;
                             }
@@ -74,7 +79,7 @@ internal abstract class Program
                         
                         BulkString command = input.Items.First() as BulkString ?? throw new InvalidOperationException();
 
-                        byte[] response = await ExecuteCommand(command, input);
+                        byte[] response = await ExecuteCommand(command, input, conn);
 
                         await client.SendAsync(response);
                     }
@@ -100,27 +105,27 @@ internal abstract class Program
         }
     }
 
-    private static async Task<byte[]> ExecuteCommand(BulkString command, Array input)
+    private static async Task<byte[]> ExecuteCommand(BulkString command, Array input, Context context)
     {
         byte[] response = command.ToString().ToLowerInvariant() switch
         {
-            "ping" => await Ping.ExecuteAsync(input),
-            "echo" => await Echo.ExecuteAsync(input),
-            "set"  => await Set.ExecuteAsync(input),
-            "get"  => await Get.ExecuteAsync(input),
-            "rpush" => await RPush.ExecuteAsync(input),
-            "lrange" => await LRange.ExecuteAsync(input),
-            "lpush" => await LPush.ExecuteAsync(input),
-            "llen" => await LLen.ExecuteAsync(input),
-            "lpop" => await LPop.ExecuteAsync(input),
-            "blpop" => await BlPop.ExecuteAsync(input),
-            "type" => await Type.ExecuteAsync(input),
-            "xadd" => await XAdd.ExecuteAsync(input),
-            "xrange" => await XRange.ExecuteAsync(input),
-            "xread" => await XRead.ExecuteAsync(input),
-            "incr" => await Incr.ExecuteAsync(input),
-            "multi" => await Multi.ExecuteAsync(input),
-            "exec" => await Exec.ExecuteAsync(input),
+            "ping" => await Ping.ExecuteAsync(input, context),
+            "echo" => await Echo.ExecuteAsync(input, context),
+            "set"  => await Set.ExecuteAsync(input, context),
+            "get"  => await Get.ExecuteAsync(input, context),
+            "rpush" => await RPush.ExecuteAsync(input, context),
+            "lrange" => await LRange.ExecuteAsync(input, context),
+            "lpush" => await LPush.ExecuteAsync(input, context),
+            "llen" => await LLen.ExecuteAsync(input, context),
+            "lpop" => await LPop.ExecuteAsync(input, context),
+            "blpop" => await BlPop.ExecuteAsync(input, context),
+            "type" => await Type.ExecuteAsync(input, context),
+            "xadd" => await XAdd.ExecuteAsync(input, context),
+            "xrange" => await XRange.ExecuteAsync(input, context),
+            "xread" => await XRead.ExecuteAsync(input, context),
+            "incr" => await Incr.ExecuteAsync(input, context),
+            "multi" => await Multi.ExecuteAsync(input, context),
+            "exec" => await Exec.ExecuteAsync(input, context),
             _ => throw new InvalidOperationException(command.ToString().ToLowerInvariant())
         };
         return response;

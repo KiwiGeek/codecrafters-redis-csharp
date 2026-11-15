@@ -32,7 +32,7 @@ internal abstract class BlPop : ICommand
         return true;
     }
 
-    public static async Task<Token> ExecuteAsync(Array input)
+    public static async Task<Token> ExecuteAsync(Array input, Context _)
     {
         // clear out completed items from the queue.
         BlockedQueue.RemoveAllWhere(f=> f.CompletionSource.Task.IsCompleted);

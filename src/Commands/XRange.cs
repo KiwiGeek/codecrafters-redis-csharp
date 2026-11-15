@@ -1,4 +1,5 @@
-﻿using CodeCrafters.Redis.Interfaces;
+﻿using CodeCrafters.Redis.Classes;
+using CodeCrafters.Redis.Interfaces;
 using CodeCrafters.Redis.Resp;
 using CodeCrafters.Redis.Stream;
 using Array = CodeCrafters.Redis.Resp.Array;
@@ -12,7 +13,7 @@ internal abstract class XRange : ICommand
     
     static XRange() { Streams = Program.Streams; }
     
-    public static async Task<Token> ExecuteAsync(Array input)
+    public static async Task<Token> ExecuteAsync(Array input, Context _)
     {
         BulkString streamName = (BulkString)input.Items.ElementAt(1);
         BulkString startEntry = (BulkString)input.Items.ElementAt(2);

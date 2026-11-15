@@ -1,4 +1,5 @@
-﻿using CodeCrafters.Redis.Interfaces;
+﻿using CodeCrafters.Redis.Classes;
+using CodeCrafters.Redis.Interfaces;
 using CodeCrafters.Redis.Resp;
 using Array = CodeCrafters.Redis.Resp.Array;
 
@@ -9,14 +10,9 @@ public class Exec : ICommand
 
     static readonly List<Array>? Transactions;
     
-    static Exec()
+    public static async Task<Token> ExecuteAsync(Array input, Context context)
     {
-        Transactions = Program.Transactions;
-    }
-    
-    public static async Task<Token> ExecuteAsync(Array input)
-    {
-        if (Transactions == null)
+        if (context.Transactions == null)
         {
             return new SimpleError("ERR EXEC without MULTI");
         }

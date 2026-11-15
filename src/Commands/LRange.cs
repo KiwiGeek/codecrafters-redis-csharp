@@ -1,4 +1,5 @@
-﻿using CodeCrafters.Redis.Interfaces;
+﻿using CodeCrafters.Redis.Classes;
+using CodeCrafters.Redis.Interfaces;
 using CodeCrafters.Redis.Resp;
 using Array = CodeCrafters.Redis.Resp.Array;
 
@@ -14,7 +15,7 @@ internal abstract class LRange : ICommand
     
     private static readonly Dictionary<BulkString, List<Token>> Lists;
     
-    public static async Task<Token> ExecuteAsync(Array input)
+    public static async Task<Token> ExecuteAsync(Array input, Context _)
     {
         BulkString listName = input.Items.ElementAt(1) as BulkString ?? throw new InvalidOperationException();
         Array results = new ();

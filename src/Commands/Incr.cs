@@ -1,4 +1,5 @@
-﻿using CodeCrafters.Redis.Interfaces;
+﻿using CodeCrafters.Redis.Classes;
+using CodeCrafters.Redis.Interfaces;
 using CodeCrafters.Redis.Resp;
 using Array = CodeCrafters.Redis.Resp.Array;
 
@@ -12,7 +13,7 @@ internal abstract class Incr : ICommand
     static Incr() { Variables = Program.Variables; }
 
     
-    public static async Task<Token> ExecuteAsync(Array input)
+    public static async Task<Token> ExecuteAsync(Array input, Context _)
     {
         BulkString variableName = input.Items.ElementAt(1) as BulkString ?? throw new InvalidCastException();
         
