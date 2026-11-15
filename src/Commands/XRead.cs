@@ -1,5 +1,4 @@
 ﻿using CodeCrafters.Redis.Classes;
-using CodeCrafters.Redis.Interfaces;
 using CodeCrafters.Redis.Resp;
 using CodeCrafters.Redis.Stream;
 using Array = CodeCrafters.Redis.Resp.Array;
@@ -127,4 +126,6 @@ internal abstract class XRead : ICommand
         await tcs.Task;
         return tcs.Task.Result;
     }
+    
+    public static bool ExecuteDuringTransaction => false;
 }

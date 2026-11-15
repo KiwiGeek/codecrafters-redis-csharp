@@ -1,5 +1,4 @@
 ﻿using CodeCrafters.Redis.Classes;
-using CodeCrafters.Redis.Interfaces;
 using CodeCrafters.Redis.Resp;
 using Array = CodeCrafters.Redis.Resp.Array;
 
@@ -19,4 +18,6 @@ internal abstract class Get : ICommand
             ? BulkString.Null
             : BulkString.FromString(variable.Item1.ToString());
     }
+    
+    public static bool ExecuteDuringTransaction => false;
 }

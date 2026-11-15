@@ -1,5 +1,4 @@
 ﻿using CodeCrafters.Redis.Classes;
-using CodeCrafters.Redis.Interfaces;
 using CodeCrafters.Redis.Resp;
 using Array = CodeCrafters.Redis.Resp.Array;
 
@@ -12,4 +11,6 @@ internal abstract class Echo : ICommand
         BulkString echoMessage = input.Items.ElementAt(1) as BulkString ?? throw new InvalidOperationException();
         return echoMessage;
     }
+    
+    public static bool ExecuteDuringTransaction => false;
 }

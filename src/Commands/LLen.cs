@@ -1,5 +1,4 @@
 ﻿using CodeCrafters.Redis.Classes;
-using CodeCrafters.Redis.Interfaces;
 using CodeCrafters.Redis.Resp;
 using Array = CodeCrafters.Redis.Resp.Array;
 
@@ -14,4 +13,6 @@ internal abstract class LLen : ICommand
             ? new Integer(0) 
             : new Integer(list.Count);
     }
+    
+    public static bool ExecuteDuringTransaction => false;
 }

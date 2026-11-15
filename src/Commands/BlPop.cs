@@ -1,5 +1,4 @@
 ﻿using CodeCrafters.Redis.Classes;
-using CodeCrafters.Redis.Interfaces;
 using CodeCrafters.Redis.Resp;
 using Array = CodeCrafters.Redis.Resp.Array;
 
@@ -55,4 +54,6 @@ internal abstract class BlPop : ICommand
         await completionSource.Task;
         return completionSource.Task.Result;
     }
+
+    public static bool ExecuteDuringTransaction => false;
 }

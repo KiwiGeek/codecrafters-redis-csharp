@@ -1,5 +1,4 @@
 ﻿using CodeCrafters.Redis.Classes;
-using CodeCrafters.Redis.Interfaces;
 using CodeCrafters.Redis.Resp;
 using CodeCrafters.Redis.Stream;
 using Array = CodeCrafters.Redis.Resp.Array;
@@ -27,4 +26,6 @@ internal abstract  class Type : ICommand
 
         return new SimpleString(typeString);
     }
+    
+    public static bool ExecuteDuringTransaction => false;
 }

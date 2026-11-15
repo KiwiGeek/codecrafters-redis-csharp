@@ -1,5 +1,4 @@
 ﻿using CodeCrafters.Redis.Classes;
-using CodeCrafters.Redis.Interfaces;
 using CodeCrafters.Redis.Resp;
 using Array = CodeCrafters.Redis.Resp.Array;
 
@@ -21,4 +20,6 @@ internal abstract class RPush : ICommand
         }
         return context.Lists[listName].Count + itemsWeAddedWhichWereConsumed;
     }
+    
+    public static bool ExecuteDuringTransaction => false;
 }

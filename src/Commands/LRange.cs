@@ -1,5 +1,4 @@
 ﻿using CodeCrafters.Redis.Classes;
-using CodeCrafters.Redis.Interfaces;
 using CodeCrafters.Redis.Resp;
 using Array = CodeCrafters.Redis.Resp.Array;
 
@@ -30,4 +29,6 @@ internal abstract class LRange : ICommand
         }
         return results;
     }
+    
+    public static bool ExecuteDuringTransaction => false;
 }

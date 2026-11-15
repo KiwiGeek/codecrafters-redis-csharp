@@ -1,5 +1,4 @@
 ﻿using CodeCrafters.Redis.Classes;
-using CodeCrafters.Redis.Interfaces;
 using CodeCrafters.Redis.Resp;
 using Array = CodeCrafters.Redis.Resp.Array;
 
@@ -51,4 +50,6 @@ internal abstract class Set : ICommand
         context.Variables[key] = (value, expiry);
         return new SimpleString("OK");
     }
+    
+    public static bool ExecuteDuringTransaction => false;
 }

@@ -1,14 +1,17 @@
 ﻿using CodeCrafters.Redis.Classes;
-using CodeCrafters.Redis.Interfaces;
 using CodeCrafters.Redis.Resp;
 using Array = CodeCrafters.Redis.Resp.Array;
 
 namespace CodeCrafters.Redis.Commands;
 
-public class Watch : ICommand
+internal abstract class Watch : ICommand
 {
     public static async Task<Token> ExecuteAsync(Array input, Context context)
     {
+        
+        if (context.Transactions != null) 
+            return new SimpleError("ERR WATCH inside MULTI is not allowed");
+        
         BulkString key = input.Items[1] as BulkString;
         
         // we need to get the current value
@@ -20,4 +23,6 @@ public class Watch : ICommand
         context.WatchList.Add(key, currentValue);
         return new SimpleString("OK");
     }
+    
+    public static bool ExecuteDuringTransaction => true;
 }

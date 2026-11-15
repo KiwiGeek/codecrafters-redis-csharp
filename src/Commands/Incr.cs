@@ -1,5 +1,4 @@
 ﻿using CodeCrafters.Redis.Classes;
-using CodeCrafters.Redis.Interfaces;
 using CodeCrafters.Redis.Resp;
 using Array = CodeCrafters.Redis.Resp.Array;
 
@@ -33,4 +32,6 @@ internal abstract class Incr : ICommand
 
         return new SimpleError("ERR value is not an integer or out of range");
     }
+    
+    public static bool ExecuteDuringTransaction => false;
 }

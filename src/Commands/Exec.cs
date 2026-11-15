@@ -1,15 +1,12 @@
 ﻿using CodeCrafters.Redis.Classes;
-using CodeCrafters.Redis.Interfaces;
+using CodeCrafters.Redis.Helpers;
 using CodeCrafters.Redis.Resp;
 using Array = CodeCrafters.Redis.Resp.Array;
 
 namespace CodeCrafters.Redis.Commands;
 
-public class Exec : ICommand
+internal abstract class Exec : ICommand
 {
-
-    static readonly List<Array>? Transactions;
-    
     public static async Task<Token> ExecuteAsync(Array input, Context context)
     {
         if (context.Transactions == null)
@@ -17,6 +14,19 @@ public class Exec : ICommand
             return new SimpleError("ERR EXEC without MULTI");
         }
         
-        return new SimpleString("OK");
+        Array transResult = [];
+        foreach (Array t in context.Transactions)
+        {
+            context.Commands.TryGetValue((t.First() as BulkString).ToString() 
+                                         ?? throw new InvalidOperationException(), out CommandHandler? foundCommand);
+
+            byte[] transResponse = await foundCommand.ExecuteAsync(t, context);
+            Token transResponseToken = RespDecoder.Decode(transResponse);
+            transResult.Items.Add(transResponseToken);
+        }
+        context.Transactions = null;
+        return new Array(transResult);
     }
+    
+    public static bool ExecuteDuringTransaction => true;
 }

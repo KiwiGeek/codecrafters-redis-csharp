@@ -1,5 +1,4 @@
-﻿using CodeCrafters.Redis.Interfaces;
-using CodeCrafters.Redis.Resp;
+﻿using CodeCrafters.Redis.Resp;
 
 namespace CodeCrafters.Redis.Stream;
 

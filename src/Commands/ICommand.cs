@@ -2,9 +2,10 @@
 using CodeCrafters.Redis.Resp;
 using Array = CodeCrafters.Redis.Resp.Array;
 
-namespace CodeCrafters.Redis.Interfaces;
+namespace CodeCrafters.Redis.Commands;
 
-public interface ICommand
+internal interface ICommand
 {
     static abstract Task<Token> ExecuteAsync(Array input, Context context);
+    static abstract bool ExecuteDuringTransaction { get; }
 }
