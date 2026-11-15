@@ -12,15 +12,13 @@ public sealed class SimpleString(string? value) : Token<string?>, IRespDecodable
     
     public static SimpleString Decode(ReadOnlySpan<byte> data, ref int offset)
     {
-        offset++;               // consume +
-        StringBuilder sb = new();
-        while (data[offset] != 0x0d)
-        {
-            sb.Append(data[offset++]);
-        }
-
+        offset++; // consume +
+        int start = offset;
+        while (data[offset] != 0x0d) offset++;
+        string value = Encoding.UTF8.GetString(data[start..offset]);
         offset += 2; // consume \r\n
-        return new SimpleString(sb.ToString());
+
+        return new SimpleString(value);
     }
     
 }

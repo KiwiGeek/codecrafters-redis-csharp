@@ -14,7 +14,7 @@ public class Integer(long value) : Token<long>, IRespDecodable<Integer>
         StringBuilder sb = new();
         while (data[offset] != 0x0d)
         {
-            sb.Append(data[offset++]);
+            sb.Append((char)data[offset++]);
         }
 
         offset += 2;
