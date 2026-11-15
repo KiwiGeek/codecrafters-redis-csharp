@@ -5,5 +5,5 @@ namespace CodeCrafters.Redis.Classes;
 internal class RedisConfig
 {
     internal required ushort Port { get; set; }
-    internal required ReplicationRole ReplicationRole { get; set; }
+    internal required Replication Replication { get; set; }
 }

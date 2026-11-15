@@ -19,20 +19,25 @@ internal abstract class Program
     private static readonly Dictionary<BulkString, List<Token>> Lists = new(new BulkStringComparer());
     private static readonly Dictionary<BulkString, RedisStream> Streams = new(new BulkStringComparer());
     private static readonly Dictionary<string, CommandHandler> Commands = CommandHelpers.DiscoverCommands();
-    public static RedisConfig Config = null!;
+    private static RedisConfig _config = null!;
     
     private static async Task Main(string[] args)
     {
         CommandLineSettings cliSettings = CommandLineParser.Parse(args);
         
-        Config = new RedisConfig() 
+        _config = new RedisConfig() 
         {
             Port = cliSettings.Port,
-            ReplicationRole = ReplicationRole.Master
+            Replication = new Replication()
+            {
+                Role = cliSettings.ReplicaOfAddress != null ? ReplicationRole.Slave : ReplicationRole.Master,
+                MasterAddress = cliSettings.ReplicaOfAddress,
+                MasterPort = cliSettings.ReplicaOfPort
+            }
         };
         
         
-        TcpListener server = new (IPAddress.Any, Config.Port);
+        TcpListener server = new (IPAddress.Any, _config.Port);
         server.Start();
                 
         while (true)
@@ -55,7 +60,7 @@ internal abstract class Program
                 Streams = Streams,
                 Commands = Commands,
                 WatchList = [],
-                Config = Config
+                Config = _config
             };
 
             using (client)

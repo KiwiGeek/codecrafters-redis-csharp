@@ -21,7 +21,7 @@ internal abstract class Info : ICommand
         
         // todo other settings
         
-        InsertInfo(ref result, "role",context.Config.ReplicationRole.ToString(), "replication", infoFilter);
+        InsertInfo(ref result, "role",context.Config.Replication.Role.ToString(), "replication", infoFilter);
         
         // build the result 
         StringBuilder sb = new();
