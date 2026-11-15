@@ -7,12 +7,9 @@ namespace CodeCrafters.Redis.Commands;
 
 internal abstract class BlPop : ICommand
 {
-    private static readonly Dictionary<BulkString, List<Token>> Lists;
     private static readonly SearchableQueue<BlPopBlockedRequest> BlockedQueue = new();
-    
-    static BlPop() { Lists = Program.Lists; }
 
-    public static bool GotListItem(BulkString list)
+    public static bool GotListItem(BulkString list, Context context)
     {
         // clear out completed items from the queue.
         BlockedQueue.RemoveAllWhere(f=> f.CompletionSource.Task.IsCompleted);
@@ -21,8 +18,8 @@ internal abstract class BlPop : ICommand
         if (earliestBlockedRequest == null) return false;     // nothing was waiting on this list.
         
         // pop the item from the queue so we can use it.
-        Token value = Lists[list].First();
-        Lists[list].RemoveAt(0);
+        Token value = context.Lists[list].First();
+        context.Lists[list].RemoveAt(0);
 
         // the response is a RespArray of two elements: the list, and the value
         Array result = new();
@@ -32,7 +29,7 @@ internal abstract class BlPop : ICommand
         return true;
     }
 
-    public static async Task<Token> ExecuteAsync(Array input, Context _)
+    public static async Task<Token> ExecuteAsync(Array input, Context context)
     {
         // clear out completed items from the queue.
         BlockedQueue.RemoveAllWhere(f=> f.CompletionSource.Task.IsCompleted);
@@ -42,10 +39,10 @@ internal abstract class BlPop : ICommand
         double timeoutSeconds = Double.Parse((input.Items.ElementAt(2).ToString()!));
         
         // we should see if that list has any items; if it contains entries we pop it and return.
-        if (Lists.ContainsKey(listName) && Lists[listName].Count > 0)
+        if (context.Lists.ContainsKey(listName) && context.Lists[listName].Count > 0)
         {
-            Token result = Lists[listName].First();
-            Lists[listName].RemoveAt(0);
+            Token result = context.Lists[listName].First();
+            context.Lists[listName].RemoveAt(0);
             return result;
         }
         

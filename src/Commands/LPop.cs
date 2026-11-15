@@ -7,18 +7,11 @@ namespace CodeCrafters.Redis.Commands;
 
 internal abstract class LPop : ICommand
 {
-    static LPop()
-    {
-        Lists = Program.Lists;
-    }
-
-    private static readonly Dictionary<BulkString, List<Token>> Lists;
-    
-    public static async Task<Token> ExecuteAsync(Array input, Context _)
+    public static async Task<Token> ExecuteAsync(Array input, Context context)
     {
         BulkString listName = input.Items.ElementAt(1) as BulkString ?? throw new InvalidOperationException();
-        if (!Lists.ContainsKey(listName)) { Lists.Add(listName, []); }
-        List<Token> list = Lists[listName];
+        if (!context.Lists.ContainsKey(listName)) { context.Lists.Add(listName, []); }
+        List<Token> list = context.Lists[listName];
         // single item
         if (input.Items.Count == 2)
         {

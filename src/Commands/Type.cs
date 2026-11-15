@@ -9,20 +9,11 @@ namespace CodeCrafters.Redis.Commands;
 internal abstract  class Type : ICommand
 {
 
-    static Type()
-    { 
-        //Variables = Program.Variables;
-        Streams = Program.Streams;
-    }
-    
-    //private static readonly Dictionary<RespBulkString, (RespBulkString, DateTime)> Variables;
-    private static readonly Dictionary<BulkString, RedisStream> Streams;
-    
     public static async Task<Token> ExecuteAsync(Array input, Context context)
     {
         BulkString key = input.Items.ElementAt(1) as BulkString ?? throw new ArgumentException();
 
-        if (Streams.ContainsKey(key)) return new SimpleString("stream");
+        if (context.Streams.ContainsKey(key)) return new SimpleString("stream");
         
         Array getCommand = new ([BulkString.FromString("get"), key]);
         byte[] getByteArray = await Get.ExecuteAsync(getCommand, context);

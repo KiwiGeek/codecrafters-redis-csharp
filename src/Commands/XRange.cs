@@ -8,12 +8,7 @@ namespace CodeCrafters.Redis.Commands;
 
 internal abstract class XRange : ICommand
 {
-    
-    private static readonly Dictionary<BulkString, RedisStream> Streams;
-    
-    static XRange() { Streams = Program.Streams; }
-    
-    public static async Task<Token> ExecuteAsync(Array input, Context _)
+    public static async Task<Token> ExecuteAsync(Array input, Context context)
     {
         BulkString streamName = (BulkString)input.Items.ElementAt(1);
         BulkString startEntry = (BulkString)input.Items.ElementAt(2);
@@ -22,7 +17,7 @@ internal abstract class XRange : ICommand
         if (startEntry.ToString().Equals("-")) startEntry = BulkString.FromString("0-1");
         if (endEntry.ToString().Equals("+")) endEntry = BulkString.FromString($"{long.MaxValue}-{long.MaxValue}");
 
-        if (!Streams.TryGetValue(streamName, out RedisStream? redisStream)) return Array.Null;
+        if (!context.Streams.TryGetValue(streamName, out RedisStream? redisStream)) return Array.Null;
 
         EntryId start = EntryId.Parse(startEntry.ToString().Contains('-') 
             ? startEntry 

@@ -7,18 +7,15 @@ namespace CodeCrafters.Redis.Commands;
 
 internal abstract class Get : ICommand
 {
-    private static readonly Dictionary<BulkString, (Token, DateTime)> Variables;
 
-    static Get() { Variables = Program.Variables; }
-    
-    public static async Task<Token> ExecuteAsync(Array input, Context _)
+    public static async Task<Token> ExecuteAsync(Array input, Context context)
     {
         BulkString key = input.Items.ElementAt(1) as BulkString ?? throw new InvalidOperationException();
 
-        if (!Variables.TryGetValue(key, out (Token, DateTime) value)) return BulkString.Null;
-        if (value.Item2 <= DateTime.Now) { Variables.Remove(key); }
+        if (!context.Variables.TryGetValue(key, out (Token, DateTime) value)) return BulkString.Null;
+        if (value.Item2 <= DateTime.Now) { context.Variables.Remove(key); }
 
-        return !Variables.TryGetValue(key, out (Token, DateTime) variable) 
+        return !context.Variables.TryGetValue(key, out (Token, DateTime) variable) 
             ? BulkString.Null
             : BulkString.FromString(variable.Item1.ToString());
     }

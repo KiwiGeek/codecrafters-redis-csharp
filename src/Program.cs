@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Sockets;
+using System.Reflection;
 using CodeCrafters.Redis.Classes;
 using CodeCrafters.Redis.Commands;
 using CodeCrafters.Redis.Comparers;
@@ -12,9 +13,9 @@ namespace CodeCrafters.Redis;
 
 internal abstract class Program
 {
-    internal static readonly Dictionary<BulkString, (Token, DateTime)> Variables = new (new BulkStringComparer());
-    internal static readonly Dictionary<BulkString, List<Token>> Lists = new(new BulkStringComparer());
-    internal static readonly Dictionary<BulkString, RedisStream> Streams = new(new BulkStringComparer());
+    private static readonly Dictionary<BulkString, (Token, DateTime)> Variables = new (new BulkStringComparer());
+    private static readonly Dictionary<BulkString, List<Token>> Lists = new(new BulkStringComparer());
+    private static readonly Dictionary<BulkString, RedisStream> Streams = new(new BulkStringComparer());
     
     private static async Task Main()
     {
@@ -33,7 +34,11 @@ internal abstract class Program
     {
         Context conn = new()
         {
-            Listener = client
+            Listener = client,
+            Variables = Variables,
+            Lists = Lists,
+            Streams = Streams,
+            WatchList = []
         };
         
         using (client)
@@ -110,25 +115,26 @@ internal abstract class Program
     {
         byte[] response = command.ToString().ToLowerInvariant() switch
         {
-            "ping" => await Ping.ExecuteAsync(input, context),
-            "echo" => await Echo.ExecuteAsync(input, context),
-            "set"  => await Set.ExecuteAsync(input, context),
-            "get"  => await Get.ExecuteAsync(input, context),
-            "rpush" => await RPush.ExecuteAsync(input, context),
-            "lrange" => await LRange.ExecuteAsync(input, context),
-            "lpush" => await LPush.ExecuteAsync(input, context),
-            "llen" => await LLen.ExecuteAsync(input, context),
-            "lpop" => await LPop.ExecuteAsync(input, context),
-            "blpop" => await BlPop.ExecuteAsync(input, context),
-            "type" => await Type.ExecuteAsync(input, context),
-            "xadd" => await XAdd.ExecuteAsync(input, context),
-            "xrange" => await XRange.ExecuteAsync(input, context),
-            "xread" => await XRead.ExecuteAsync(input, context),
-            "incr" => await Incr.ExecuteAsync(input, context),
-            "multi" => await Multi.ExecuteAsync(input, context),
-            "exec" => await Exec.ExecuteAsync(input, context),
-            "discard" => await Discard.ExecuteAsync(input, context),
-            _ => throw new InvalidOperationException(command.ToString().ToLowerInvariant())
+            "ping"    => await        Ping.ExecuteAsync(input, context),
+            "echo"    => await        Echo.ExecuteAsync(input, context),
+            "set"     => await         Set.ExecuteAsync(input, context),
+            "get"     => await         Get.ExecuteAsync(input, context),
+            "rpush"   => await       RPush.ExecuteAsync(input, context),
+            "lrange"  => await      LRange.ExecuteAsync(input, context),
+            "lpush"   => await       LPush.ExecuteAsync(input, context),
+            "llen"    => await        LLen.ExecuteAsync(input, context),
+            "lpop"    => await        LPop.ExecuteAsync(input, context),
+            "blpop"   => await       BlPop.ExecuteAsync(input, context),
+            "type"    => await        Type.ExecuteAsync(input, context),
+            "xadd"    => await        XAdd.ExecuteAsync(input, context),
+            "xrange"  => await      XRange.ExecuteAsync(input, context),
+            "xread"   => await       XRead.ExecuteAsync(input, context),
+            "incr"    => await        Incr.ExecuteAsync(input, context),
+            "multi"   => await       Multi.ExecuteAsync(input, context),
+            "exec"    => await        Exec.ExecuteAsync(input, context),
+            "discard" => await     Discard.ExecuteAsync(input, context),
+            "watch"   => await       Watch.ExecuteAsync(input, context),
+            _         => throw new InvalidOperationException(command.ToString().ToLowerInvariant())
         };
         return response;
     }

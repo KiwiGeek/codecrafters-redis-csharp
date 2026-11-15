@@ -7,11 +7,7 @@ namespace CodeCrafters.Redis.Commands;
 
 internal abstract class Set : ICommand
 {
-    static Set() { Variables = Program.Variables; }
-    
-    private static readonly Dictionary<BulkString, (Token, DateTime)> Variables;
-
-    public static async Task<Token> ExecuteAsync(Array input, Context __)
+    public static async Task<Token> ExecuteAsync(Array input, Context context)
     {
         BulkString key = input.Items.ElementAt(1) as BulkString ?? throw new InvalidOperationException();
 
@@ -52,7 +48,7 @@ internal abstract class Set : ICommand
         }
         DateTime expiry = timeToLive == null ? DateTime.MaxValue : DateTime.Now.Add(timeToLive.Value);
         
-        Variables[key] = (value, expiry);
+        context.Variables[key] = (value, expiry);
         return new SimpleString("OK");
     }
 }

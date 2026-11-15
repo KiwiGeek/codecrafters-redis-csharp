@@ -9,10 +9,7 @@ namespace CodeCrafters.Redis.Commands;
 internal abstract class XRead : ICommand
 {
     
-    private static readonly Dictionary<BulkString, RedisStream> Streams;
     private static readonly List<XReadBlockedRequest> BlockedQueue = new();
-    
-    static XRead() { Streams = Program.Streams; }
 
     public static void GotStreamItem(BulkString streamName, Context context)
     {
@@ -39,7 +36,7 @@ internal abstract class XRead : ICommand
         }
     }
     
-    public static async Task<Token> ExecuteAsync(Array input, Context _)
+    public static async Task<Token> ExecuteAsync(Array input, Context context)
     {
         await Task.Delay(1);
         
@@ -66,7 +63,7 @@ internal abstract class XRead : ICommand
         for (int i = 2; i < 2 + numberOfStreams; i++)
         {
             BulkString streamName = (BulkString)input.Items.ElementAt(i);
-            if (!Streams.TryGetValue(streamName, out RedisStream? redisStream)) return Array.Null;
+            if (!context.Streams.TryGetValue(streamName, out RedisStream? redisStream)) return Array.Null;
             
             EntryId start;
             // handle "$" as a start point.
@@ -122,7 +119,7 @@ internal abstract class XRead : ICommand
         List<(BulkString streamName, EntryId start)> blockingStreams = [];
         foreach ((BulkString streamName, EntryId start, RedisStream stream) rs in streams)
         {
-            EntryId start = new EntryId(rs.start.Milliseconds, rs.start.Sequence - 1);
+            EntryId start = rs.start with { Sequence = rs.start.Sequence - 1 };
             blockingStreams.Add((rs.streamName, start));
         }
         XReadBlockedRequest blockedRequest = new(tcs, blockingStreams, timeout);

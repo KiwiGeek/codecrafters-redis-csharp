@@ -8,16 +8,13 @@ namespace CodeCrafters.Redis.Commands;
 
 internal abstract class XAdd : ICommand
 {
-    private static readonly Dictionary<BulkString, RedisStream> Streams;
-    
-    static XAdd() { Streams = Program.Streams; }
-    
+
     public static async Task<Token> ExecuteAsync(Array input, Context context)
     {
         BulkString streamName = (BulkString)input.Items.ElementAt(1);
-        EntryId entryId = GetEntryId(streamName, (BulkString)input.Items.ElementAt(2));
+        EntryId entryId = GetEntryId(streamName, (BulkString)input.Items.ElementAt(2), context);
         if (!NotZeroZero(streamName, entryId)) return new SimpleError("ERR The ID specified in XADD must be greater than 0-0"); 
-        if (!ValidEntryId(streamName, entryId)) return new SimpleError("ERR The ID specified in XADD is equal or smaller than the target stream top item");
+        if (!ValidEntryId(streamName, entryId, context)) return new SimpleError("ERR The ID specified in XADD is equal or smaller than the target stream top item");
         
         List<(BulkString key, BulkString value)> keyValueTuples = [];
         foreach (Token[] pair in input.Items.Skip(3).Chunk(2))
@@ -27,7 +24,7 @@ internal abstract class XAdd : ICommand
             keyValueTuples.Add((field, value));
         }
 
-        if (Streams.TryGetValue(streamName, out RedisStream? stream))
+        if (context.Streams.TryGetValue(streamName, out RedisStream? stream))
         {
             stream.Entries.Add(entryId, keyValueTuples);
         }
@@ -35,14 +32,14 @@ internal abstract class XAdd : ICommand
         {
             RedisStream newStream = new();
             newStream.Entries.Add(entryId, keyValueTuples);
-            Streams.Add(streamName, newStream);
+            context.Streams.Add(streamName, newStream);
         }
 
         XRead.GotStreamItem(streamName, context);
         return entryId;
     }
 
-    private static EntryId GetEntryId(BulkString streamName, BulkString entryId)
+    private static EntryId GetEntryId(BulkString streamName, BulkString entryId, Context context)
     {
         // we have to determine the type of stream ID we were provided. It takes one of the following forms:
         // Explicit: 1526919030474-0
@@ -66,7 +63,7 @@ internal abstract class XAdd : ICommand
         
         // okay, let's see if there's a stream entry with that milliseconds. If there's not, the sequence we want is 0.
         // if there is, we get the max sequence and increment it by one.
-        if (!Streams.TryGetValue(streamName, out RedisStream? stream)) return new EntryId(milliseconds, 0);
+        if (!context.Streams.TryGetValue(streamName, out RedisStream? stream)) return new EntryId(milliseconds, 0);
         EntryId latestEntry = stream.Entries.Last().Key;
         
         // if the milliseconds supplied is more than the milliseconds of the latest, return milliseconds,0
@@ -78,10 +75,10 @@ internal abstract class XAdd : ICommand
 
     private static bool NotZeroZero(BulkString _, EntryId entryId) => !(entryId is { Milliseconds: 0, Sequence: 0 });
     
-    private static bool ValidEntryId(BulkString streamName, EntryId entryId)
+    private static bool ValidEntryId(BulkString streamName, EntryId entryId, Context context)
     {
         // are there any entries in the stream? If no, it's valid.
-        if (!Streams.TryGetValue(streamName, out RedisStream? stream)) return true;
+        if (!context.Streams.TryGetValue(streamName, out RedisStream? stream)) return true;
         
         // get the latest entry
         EntryId latestEntry = stream.Entries.Last().Key;

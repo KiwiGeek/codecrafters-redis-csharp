@@ -8,30 +8,25 @@ namespace CodeCrafters.Redis.Commands;
 internal abstract class Incr : ICommand
 {
     
-    private static readonly Dictionary<BulkString, (Token, DateTime)> Variables;
-
-    static Incr() { Variables = Program.Variables; }
-
-    
-    public static async Task<Token> ExecuteAsync(Array input, Context _)
+    public static async Task<Token> ExecuteAsync(Array input, Context context)
     {
         BulkString variableName = input.Items.ElementAt(1) as BulkString ?? throw new InvalidCastException();
         
         // see if Variables already contains 
-        if (!Variables.ContainsKey(variableName))
+        if (!context.Variables.ContainsKey(variableName))
         {
-            Variables.Add(variableName, (new Integer(1), DateTime.MaxValue));
+            context.Variables.Add(variableName, (new Integer(1), DateTime.MaxValue));
             return new Integer(1);
         }
         else
         {
-            Token value = Variables[variableName].Item1;
+            Token value = context.Variables[variableName].Item1;
 
             if (value is Integer integer)
             {
                 integer++;
-                (Token, DateTime) newValue = (new Integer((Integer)integer), Variables[variableName].Item2);
-                Variables[variableName] = newValue;
+                (Token, DateTime) newValue = (new Integer((Integer)integer), context.Variables[variableName].Item2);
+                context.Variables[variableName] = newValue;
                 return integer;
             }
         }
