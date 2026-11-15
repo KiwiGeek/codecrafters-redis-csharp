@@ -46,37 +46,35 @@ internal abstract class Program
                         Array input = RespDecoder.Decode(buffer[..length]) as Array ?? throw new InvalidOperationException();
                         
                         // are we in a transaction state? If so, we add it to the transaction queue 
-                        // we'll worry about exec later.
+                        // Unless we just did an EXEC
                         if (Transactions != null)
                         {
-                            Transactions.Add(input);
-                            await client.SendAsync(new SimpleString("QUEUED").ToRespBytes());
-                            continue;
+
+                            if (input.Items.First() is BulkString multiCommand
+                                && multiCommand.ToString().ToLowerInvariant() == "exec")
+                            {
+                                Array transResult = [];
+                                foreach (Array t in Transactions)
+                                {
+                                    byte[] transResponse =await ExecuteCommand(t.First() as BulkString, t);
+                                    Token transResponseToken = RespDecoder.Decode(transResponse);
+                                    transResult.Items.Add(transResponseToken);
+                                }
+                                Transactions = null;
+                                await client.SendAsync(new Array(transResult).ToRespBytes());
+                                continue;
+                            }
+                            else
+                            {
+                                Transactions.Add(input);
+                                await client.SendAsync(new SimpleString("QUEUED").ToRespBytes());
+                                continue;
+                            }
                         }
                         
                         BulkString command = input.Items.First() as BulkString ?? throw new InvalidOperationException();
 
-                        byte[] response = command.ToString().ToLowerInvariant() switch
-                        {
-                            "ping" => await Ping.ExecuteAsync(input),
-                            "echo" => await Echo.ExecuteAsync(input),
-                            "set"  => await Set.ExecuteAsync(input),
-                            "get"  => await Get.ExecuteAsync(input),
-                            "rpush" => await RPush.ExecuteAsync(input),
-                            "lrange" => await LRange.ExecuteAsync(input),
-                            "lpush" => await LPush.ExecuteAsync(input),
-                            "llen" => await LLen.ExecuteAsync(input),
-                            "lpop" => await LPop.ExecuteAsync(input),
-                            "blpop" => await BlPop.ExecuteAsync(input),
-                            "type" => await Type.ExecuteAsync(input),
-                            "xadd" => await XAdd.ExecuteAsync(input),
-                            "xrange" => await XRange.ExecuteAsync(input),
-                            "xread" => await XRead.ExecuteAsync(input),
-                            "incr" => await Incr.ExecuteAsync(input),
-                            "multi" => await Multi.ExecuteAsync(input),
-                            "exec" => await Exec.ExecuteAsync(input),
-                            _ => throw new InvalidOperationException(command.ToString().ToLowerInvariant())
-                        };
+                        byte[] response = await ExecuteCommand(command, input);
 
                         await client.SendAsync(response);
                     }
@@ -102,5 +100,29 @@ internal abstract class Program
         }
     }
 
-    
+    private static async Task<byte[]> ExecuteCommand(BulkString command, Array input)
+    {
+        byte[] response = command.ToString().ToLowerInvariant() switch
+        {
+            "ping" => await Ping.ExecuteAsync(input),
+            "echo" => await Echo.ExecuteAsync(input),
+            "set"  => await Set.ExecuteAsync(input),
+            "get"  => await Get.ExecuteAsync(input),
+            "rpush" => await RPush.ExecuteAsync(input),
+            "lrange" => await LRange.ExecuteAsync(input),
+            "lpush" => await LPush.ExecuteAsync(input),
+            "llen" => await LLen.ExecuteAsync(input),
+            "lpop" => await LPop.ExecuteAsync(input),
+            "blpop" => await BlPop.ExecuteAsync(input),
+            "type" => await Type.ExecuteAsync(input),
+            "xadd" => await XAdd.ExecuteAsync(input),
+            "xrange" => await XRange.ExecuteAsync(input),
+            "xread" => await XRead.ExecuteAsync(input),
+            "incr" => await Incr.ExecuteAsync(input),
+            "multi" => await Multi.ExecuteAsync(input),
+            "exec" => await Exec.ExecuteAsync(input),
+            _ => throw new InvalidOperationException(command.ToString().ToLowerInvariant())
+        };
+        return response;
+    }
 }
