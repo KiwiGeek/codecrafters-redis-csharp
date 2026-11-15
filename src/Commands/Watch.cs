@@ -25,4 +25,11 @@ internal abstract class Watch : ICommand
     }
     
     public static bool ExecuteDuringTransaction => true;
+
+    internal static void UpdatedValue(BulkString key, Token newValue, Context context)
+    {
+        // are we watching that key?
+        if (!context.WatchList.ContainsKey(key)) return;
+        context.WatchList[key] = newValue;
+    }
 }

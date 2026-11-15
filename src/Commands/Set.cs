@@ -48,6 +48,7 @@ internal abstract class Set : ICommand
         DateTime expiry = timeToLive == null ? DateTime.MaxValue : DateTime.Now.Add(timeToLive.Value);
         
         context.Variables[key] = (value, expiry);
+        Watch.UpdatedValue(key, value, context);
         return new SimpleString("OK");
     }
     

@@ -14,6 +14,19 @@ internal abstract class Exec : ICommand
             return new SimpleError("ERR EXEC without MULTI");
         }
         
+        // we need to verify that no WATCHed variables have had their values changed by someone other than us
+        foreach (var key in context.WatchList.Keys)
+        {
+            if (context.Variables.ContainsKey(key))
+            {
+                if (context.WatchList[key].ToString() != context.Variables[key].Item1.ToString())
+                {
+                    context.Transactions = null;
+                    return Array.Null;
+                }
+            }
+        }
+        
         Array transResult = [];
         foreach (Array t in context.Transactions)
         {
