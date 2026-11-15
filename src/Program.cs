@@ -52,9 +52,10 @@ internal abstract class Program
                         
                         // are we in a transaction state? If so, we add it to the transaction queue 
                         // Unless we just did an EXEC
-                        if (conn.Transactions != null)
+                        if (conn.Transactions != null 
+                            && input.Items.First() is BulkString discardCommand 
+                            && discardCommand.ToString().ToLowerInvariant() != "discard")
                         {
-
                             if (input.Items.First() is BulkString multiCommand
                                 && multiCommand.ToString().ToLowerInvariant() == "exec")
                             {
@@ -126,6 +127,7 @@ internal abstract class Program
             "incr" => await Incr.ExecuteAsync(input, context),
             "multi" => await Multi.ExecuteAsync(input, context),
             "exec" => await Exec.ExecuteAsync(input, context),
+            "discard" => await Discard.ExecuteAsync(input, context),
             _ => throw new InvalidOperationException(command.ToString().ToLowerInvariant())
         };
         return response;
