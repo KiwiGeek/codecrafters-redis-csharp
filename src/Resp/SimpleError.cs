@@ -12,7 +12,7 @@ public sealed class SimpleError(string? value) : Token<string?>, IRespDecodable<
         StringBuilder sb = new();
         while (data[offset] != 0x0d)
         {
-            sb.Append(data[offset++]);
+            sb.Append((char)data[offset++]);
         }
 
         offset += 2; // consume \r\n
