@@ -4,6 +4,7 @@ using System.Reflection;
 using CodeCrafters.Redis.Classes;
 using CodeCrafters.Redis.Commands;
 using CodeCrafters.Redis.Comparers;
+using CodeCrafters.Redis.Enums;
 using CodeCrafters.Redis.Helpers;
 using CodeCrafters.Redis.Resp;
 using CodeCrafters.Redis.Stream;
@@ -18,12 +19,20 @@ internal abstract class Program
     private static readonly Dictionary<BulkString, List<Token>> Lists = new(new BulkStringComparer());
     private static readonly Dictionary<BulkString, RedisStream> Streams = new(new BulkStringComparer());
     private static readonly Dictionary<string, CommandHandler> Commands = CommandHelpers.DiscoverCommands();
+    public static RedisConfig Config = null!;
     
     private static async Task Main(string[] args)
     {
         CommandLineSettings cliSettings = CommandLineParser.Parse(args);
         
-        TcpListener server = new (IPAddress.Any, cliSettings.Port);
+        Config = new RedisConfig() 
+        {
+            Port = cliSettings.Port,
+            ReplicationRole = ReplicationRole.Master
+        };
+        
+        
+        TcpListener server = new (IPAddress.Any, Config.Port);
         server.Start();
                 
         while (true)
@@ -45,7 +54,8 @@ internal abstract class Program
                 Lists = Lists,
                 Streams = Streams,
                 Commands = Commands,
-                WatchList = []
+                WatchList = [],
+                Config = Config
             };
 
             using (client)

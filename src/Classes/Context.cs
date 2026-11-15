@@ -16,5 +16,6 @@ internal record Context
     internal required Dictionary<BulkString, RedisStream> Streams { get; init; }
     internal required Dictionary<BulkString, Token?> WatchList { get; init; }
     internal required Dictionary<string, CommandHandler> Commands { get; init; }
+    internal required RedisConfig Config { get; init; }
 
 }
