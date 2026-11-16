@@ -22,6 +22,12 @@ internal abstract class Info : ICommand
         // todo other settings
         
         InsertInfo(ref result, "role",context.Config.Replication.Role.ToString(), "replication", infoFilter);
+
+        if (context.Config.Replication.Role == ReplicationRole.Master)
+        {
+            InsertInfo(ref result, "master_replid", context.Config.Replication.ReplicationId!, "replication", infoFilter);
+            InsertInfo(ref result, "master_repl_offset",context.Config.Replication.ReplicationOffset!.ToString()!, "replication", infoFilter);
+        }
         
         // build the result 
         StringBuilder sb = new();

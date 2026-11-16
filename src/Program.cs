@@ -9,8 +9,6 @@ using CodeCrafters.Redis.Helpers;
 using CodeCrafters.Redis.Resp;
 using CodeCrafters.Redis.Stream;
 using Array = CodeCrafters.Redis.Resp.Array;
-using Type = CodeCrafters.Redis.Commands.Type;
-
 namespace CodeCrafters.Redis;
 
 internal abstract class Program
@@ -32,7 +30,9 @@ internal abstract class Program
             {
                 Role = cliSettings.ReplicaOfAddress != null ? ReplicationRole.Slave : ReplicationRole.Master,
                 MasterAddress = cliSettings.ReplicaOfAddress,
-                MasterPort = cliSettings.ReplicaOfPort
+                MasterPort = cliSettings.ReplicaOfPort,
+                ReplicationOffset = cliSettings.ReplicaOfAddress != null ? null : 0,
+                ReplicationId = cliSettings.ReplicaOfAddress != null ? null : Generators.Alphanumeric(40).ToLowerInvariant()
             }
         };
         

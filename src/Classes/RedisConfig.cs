@@ -1,6 +1,4 @@
-﻿using CodeCrafters.Redis.Enums;
-
-namespace CodeCrafters.Redis.Classes;
+﻿namespace CodeCrafters.Redis.Classes;
 
 internal class RedisConfig
 {
