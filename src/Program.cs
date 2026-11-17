@@ -61,7 +61,12 @@ internal abstract class Program
     {
         try
         {
-            await client.SendAsync("*1\r\n$4\r\nPING\r\n"u8.ToArray(), SocketFlags.None);
+            await client.SendAsync( new Array([BulkString.FromString("PING")]).ToRespBytes(), SocketFlags.None);
+            _ = await client.ReceiveAsync(new byte[1024]);          // consume PONG
+            await client.SendAsync(new Array([BulkString.FromString("REPLCONF"), BulkString.FromString("listening-port"), BulkString.FromString(_config.Port.ToString())]).ToRespBytes(), SocketFlags.None);
+            _ = await client.ReceiveAsync(new byte[1024]);          // consume +OK
+            await client.SendAsync(new Array([BulkString.FromString("REPLCONF"), BulkString.FromString("capa"), BulkString.FromString("psync2")]).ToRespBytes(), SocketFlags.None);
+            _ = await client.ReceiveAsync(new byte[1024]);          // consume +OK
             _ = BeginEventLoopAsync(client);
         }
         catch (SocketException ex)
