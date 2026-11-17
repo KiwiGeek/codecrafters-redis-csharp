@@ -67,6 +67,8 @@ internal abstract class Program
             _ = await client.ReceiveAsync(new byte[1024]);          // consume +OK
             await client.SendAsync(new Array([BulkString.FromString("REPLCONF"), BulkString.FromString("capa"), BulkString.FromString("psync2")]).ToRespBytes(), SocketFlags.None);
             _ = await client.ReceiveAsync(new byte[1024]);          // consume +OK
+            await client.SendAsync(new Array([BulkString.FromString("PSYNC"), BulkString.FromString("?"), BulkString.FromString("-1")]).ToRespBytes(), SocketFlags.None);
+            _ = await client.ReceiveAsync(new byte[1024]);          // consume +OK
             _ = BeginEventLoopAsync(client);
         }
         catch (SocketException ex)
