@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Reflection;
+using System.Runtime.Serialization;
 using CodeCrafters.Redis.Classes;
 using CodeCrafters.Redis.Commands;
 using CodeCrafters.Redis.Comparers;
@@ -36,16 +37,45 @@ internal abstract class Program
             }
         };
         
+        if (_config.Replication.Role == ReplicationRole.Slave)
+        {
+            // connect to the replication master
+            TcpClient replicaClient = new ();
+            await replicaClient.ConnectAsync(_config.Replication.ReplicationEndPoint);
+            _ = BeginHandshake(replicaClient.Client);
+        }
         
         TcpListener server = new (IPAddress.Any, _config.Port);
         server.Start();
-                
+    
         while (true)
         {
             Socket client = await server.AcceptSocketAsync();
             Task _ = BeginEventLoopAsync(client);
         }
+  
         // ReSharper disable once FunctionNeverReturns
+    }
+
+    private static async Task BeginHandshake(Socket client)
+    {
+        try
+        {
+            await client.SendAsync("*1\r\n$4\r\nPING\r\n"u8.ToArray(), SocketFlags.None);
+            _ = BeginEventLoopAsync(client);
+        }
+        catch (SocketException ex)
+        {
+            await Console.Error.WriteLineAsync($"Socket error: {ex}");
+        }
+        catch (Exception ex)
+        {
+            await Console.Error.WriteLineAsync($"Client error: {ex}");
+        }
+        finally
+        {
+            Console.WriteLine("Client disconnected a. ");
+        }
     }
 
     private static async Task BeginEventLoopAsync(Socket client)
