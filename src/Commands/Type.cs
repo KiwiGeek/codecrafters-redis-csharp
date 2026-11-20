@@ -8,14 +8,14 @@ namespace CodeCrafters.Redis.Commands;
 internal abstract  class Type : ICommand
 {
 
-    public static async Task<Token> ExecuteAsync(Array input, Context context)
+    public static async Task<Token> ExecuteAsync(Array input, byte[] _, Context context)
     {
         BulkString key = input.Items.ElementAt(1) as BulkString ?? throw new ArgumentException();
 
         if (context.Streams.ContainsKey(key)) return new SimpleString("stream");
         
         Array getCommand = new ([BulkString.FromString("get"), key]);
-        byte[] getByteArray = await Get.ExecuteAsync(getCommand, context);
+        byte[] getByteArray = await Get.ExecuteAsync(getCommand, [], context);
         Token getToken = RespDecoder.Decode(getByteArray);
         if (getToken.Equals(BulkString.Null)) return new SimpleString("none");
         string typeString = getToken switch

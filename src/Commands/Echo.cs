@@ -6,7 +6,7 @@ namespace CodeCrafters.Redis.Commands;
 
 internal abstract class Echo : ICommand 
 {
-    public static async Task<Token> ExecuteAsync(Array input, Context _)
+    public static async Task<Token> ExecuteAsync(Array input, byte[] _, Context __)
     {
         BulkString echoMessage = input.Items.ElementAt(1) as BulkString ?? throw new InvalidOperationException();
         return echoMessage;

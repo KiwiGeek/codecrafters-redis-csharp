@@ -7,7 +7,7 @@ namespace CodeCrafters.Redis.Commands;
 
 internal abstract class XRange : ICommand
 {
-    public static async Task<Token> ExecuteAsync(Array input, Context context)
+    public static async Task<Token> ExecuteAsync(Array input, byte[] _, Context context)
     {
         BulkString streamName = (BulkString)input.Items.ElementAt(1);
         BulkString startEntry = (BulkString)input.Items.ElementAt(2);

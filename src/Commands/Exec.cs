@@ -7,7 +7,7 @@ namespace CodeCrafters.Redis.Commands;
 
 internal abstract class Exec : ICommand
 {
-    public static async Task<Token> ExecuteAsync(Array input, Context context)
+    public static async Task<Token> ExecuteAsync(Array input, byte[] _, Context context)
     {
         if (context.Transactions == null)
         {
@@ -39,7 +39,7 @@ internal abstract class Exec : ICommand
             context.Commands.TryGetValue((t.First() as BulkString).ToString() 
                                          ?? throw new InvalidOperationException(), out CommandHandler? foundCommand);
 
-            byte[] transResponse = await foundCommand.ExecuteAsync(t, context);
+            byte[] transResponse = await foundCommand.ExecuteAsync(t, [], context);
             Token transResponseToken = RespDecoder.Decode(transResponse);
             transResult.Items.Add(transResponseToken);
         }

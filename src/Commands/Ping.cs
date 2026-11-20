@@ -6,7 +6,7 @@ namespace CodeCrafters.Redis.Commands;
 
 internal abstract class Ping : ICommand
 {
-    public static async Task<Token> ExecuteAsync(Array _, Context __)
+    public static async Task<Token> ExecuteAsync(Array _, byte[] __, Context ___)
     {
         return new SimpleString("PONG");
     }

@@ -6,7 +6,7 @@ namespace CodeCrafters.Redis.Commands;
 
 internal abstract class Watch : ICommand
 {
-    public static async Task<Token> ExecuteAsync(Array input, Context context)
+    public static async Task<Token> ExecuteAsync(Array input, byte[] _, Context context)
     {
         
         if (context.Transactions != null) 
@@ -21,7 +21,7 @@ internal abstract class Watch : ICommand
                 Array fakeRequest = [];
                 fakeRequest.Items.Add(BulkString.FromString("get"));
                 fakeRequest.Items.Add(t);
-                Token currentValue = await Get.ExecuteAsync(fakeRequest, context);
+                Token currentValue = await Get.ExecuteAsync(fakeRequest, [], context);
                 context.WatchList.Add(key, currentValue);
             }
             else

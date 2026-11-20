@@ -6,7 +6,7 @@ namespace CodeCrafters.Redis.Commands;
 
 internal abstract class Unwatch : ICommand
 {
-    public static async Task<Token> ExecuteAsync(Array input, Context context)
+    public static async Task<Token> ExecuteAsync(Array input, byte[] _, Context context)
     {
         context.WatchList.Clear();
         return new SimpleString("OK");

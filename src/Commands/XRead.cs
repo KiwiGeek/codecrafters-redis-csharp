@@ -29,13 +29,13 @@ internal abstract class XRead : ICommand
                 fakedRequest.Items.Add(BulkString.FromString("streams"));
                 fakedRequest.Items.Add(requestWeFound.streamName);
                 fakedRequest.Items.Add(BulkString.FromString(requestWeFound.start.ToString()));
-                Token result = ExecuteAsync(fakedRequest, context).Result;
+                Token result = ExecuteAsync(fakedRequest, [], context).Result;
                 request.CompletionSource.SetResult(result);
             }
         }
     }
     
-    public static async Task<Token> ExecuteAsync(Array input, Context context)
+    public static async Task<Token> ExecuteAsync(Array input, byte[] _, Context context)
     {
         await Task.Delay(1);
         

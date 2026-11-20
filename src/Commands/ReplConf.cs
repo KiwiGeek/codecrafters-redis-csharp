@@ -6,7 +6,7 @@ namespace CodeCrafters.Redis.Commands;
 
 internal abstract class ReplConf : ICommand
 {
-    public static async Task<Token> ExecuteAsync(Array input, Context context)
+    public static async Task<Token> ExecuteAsync(Array input, byte[] _, Context context)
     {
         return new SimpleString("OK");
     }

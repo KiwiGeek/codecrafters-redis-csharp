@@ -7,7 +7,7 @@ namespace CodeCrafters.Redis.Commands;
 internal abstract class Incr : ICommand
 {
     
-    public static async Task<Token> ExecuteAsync(Array input, Context context)
+    public static async Task<Token> ExecuteAsync(Array input, byte[] _, Context context)
     {
         BulkString variableName = input.Items.ElementAt(1) as BulkString ?? throw new InvalidCastException();
         

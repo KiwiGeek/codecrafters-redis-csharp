@@ -7,7 +7,7 @@ namespace CodeCrafters.Redis.Commands;
 
 internal abstract class PSync : ICommand
 {
-    public static async Task<Token> ExecuteAsync(Array input, Context context)
+    public static async Task<Token> ExecuteAsync(Array input, byte[] _, Context context)
     {
         byte[] emptyRdb =
         [
@@ -22,6 +22,8 @@ internal abstract class PSync : ICommand
         byte[] firstResponse = new SimpleString($"FULLRESYNC {context.Config.Replication.ReplicationId} 0").ToRespBytes();
         byte[] fileHeader = Encoding.UTF8.GetBytes($"${emptyRdb.Length}\r\n");
         byte[] fullResponse = [.. firstResponse, .. fileHeader, .. emptyRdb];
+        
+        context.Replicas.Add(context.Listener);
         
         return new RawResponse([.. firstResponse, .. fileHeader, .. emptyRdb]);
     }

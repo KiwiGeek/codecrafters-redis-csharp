@@ -1,4 +1,6 @@
-﻿using CodeCrafters.Redis.Classes;
+﻿using System.Net.Sockets;
+using CodeCrafters.Redis.Classes;
+using CodeCrafters.Redis.Enums;
 using CodeCrafters.Redis.Resp;
 using Array = CodeCrafters.Redis.Resp.Array;
 
@@ -6,7 +8,7 @@ namespace CodeCrafters.Redis.Commands;
 
 internal abstract class Set : ICommand
 {
-    public static async Task<Token> ExecuteAsync(Array input, Context context)
+    public static async Task<Token> ExecuteAsync(Array input, byte[] rawRequest, Context context)
     {
         BulkString key = input.Items.ElementAt(1) as BulkString ?? throw new InvalidOperationException();
 
@@ -49,7 +51,18 @@ internal abstract class Set : ICommand
         
         context.Variables[key] = (value, expiry);
         Watch.UpdatedValue(key, value, context);
-        return new SimpleString("OK");
+
+        if (context.Config.Replication.Role == ReplicationRole.Master)
+        {
+            foreach (Socket replica in context.Replicas)
+            {
+                await replica.SendAsync(rawRequest);
+            }
+            return new SimpleString("OK");
+        }
+        
+        return new RawResponse([]);
+        
     }
     
     public static bool ExecuteDuringTransaction => false;

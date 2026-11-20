@@ -8,7 +8,7 @@ namespace CodeCrafters.Redis.Commands;
 
 internal abstract class Info : ICommand
 {
-    public static async Task<Token> ExecuteAsync(Array input, Context context)
+    public static async Task<Token> ExecuteAsync(Array input, byte[] _, Context context)
     {
         string? infoFilter = null;
         if (input.Items.Count > 1)

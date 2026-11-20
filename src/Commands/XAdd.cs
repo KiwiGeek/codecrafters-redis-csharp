@@ -8,7 +8,7 @@ namespace CodeCrafters.Redis.Commands;
 internal abstract class XAdd : ICommand
 {
 
-    public static async Task<Token> ExecuteAsync(Array input, Context context)
+    public static async Task<Token> ExecuteAsync(Array input, byte[] _, Context context)
     {
         BulkString streamName = (BulkString)input.Items.ElementAt(1);
         EntryId entryId = GetEntryId(streamName, (BulkString)input.Items.ElementAt(2), context);
