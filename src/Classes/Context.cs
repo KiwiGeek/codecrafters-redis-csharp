@@ -17,5 +17,5 @@ internal record Context
     internal required Dictionary<string, CommandHandler> Commands { get; init; }
     internal required RedisConfig Config { get; init; }
     internal required List<Socket> Replicas { get; init; }
-
+    internal required int BytesProcessed { get; set; }
 }

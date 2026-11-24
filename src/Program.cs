@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Sockets;
+using System.Runtime.Loader;
 using System.Text;
 using CodeCrafters.Redis.Classes;
 using CodeCrafters.Redis.Comparers;
@@ -144,6 +145,7 @@ internal abstract class Program
                 WatchList = [],
                 Config = _config,
                 Replicas = Replicas,
+                BytesProcessed = 0
             };
 
             using (client)
@@ -175,7 +177,7 @@ internal abstract class Program
 
                             // Extract only the bytes belonging to this command.
                             byte[] commandBytes = buffer[commandStart..offset];
-
+                            
                             string commandName = (input.Items.First() as BulkString)?.ToString() ?? throw new InvalidOperationException();
 
                             Commands.TryGetValue(commandName, out CommandHandler? foundCommand);
@@ -187,7 +189,11 @@ internal abstract class Program
                             else if (context.Transactions == null || foundCommand.ExecuteDuringTransaction)
                             {
                                 byte[] response = await foundCommand.ExecuteAsync(input, commandBytes, context);
-                                if (context.Config.Replication.Role == ReplicationRole.Slave && response.Length == 0) continue;
+                                if (context.Config.Replication.Role == ReplicationRole.Slave && response.Length == 0)
+                                {
+                                    context.BytesProcessed += (offset-commandStart);
+                                    continue;
+                                }
                                 await client.SendAsync(response);
                             }
                             else
@@ -195,6 +201,7 @@ internal abstract class Program
                                 context.Transactions.Add(input);
                                 await SendAllAsync(client, new SimpleString("QUEUED"));
                             }
+                            context.BytesProcessed += (offset-commandStart);
                         }
                         catch (Exception ex)
                         {

@@ -17,15 +17,17 @@ internal abstract class ReplConf : ICommand
         if (subCommand.Equals("capa",  StringComparison.OrdinalIgnoreCase)) return new SimpleString("OK");
         
         // ack
+        Console.WriteLine($"{context.BytesProcessed}");
         if (subCommand.Equals("getack", StringComparison.OrdinalIgnoreCase))
         {
             Array result = [];
             result.Items.Add(BulkString.FromString("REPLCONF"));
             result.Items.Add(BulkString.FromString("ACK"));
-            result.Items.Add(BulkString.FromString("0"));
+            result.Items.Add(BulkString.FromString(context.BytesProcessed.ToString()));
             return result;
         }
         
+        throw new InvalidDataException();
         return new SimpleError("fuck");
     }
 
