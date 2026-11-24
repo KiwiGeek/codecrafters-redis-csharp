@@ -15,7 +15,7 @@ internal abstract class Exec : ICommand
         }
         
         // we need to verify that no WATCHed variables have had their values changed by someone other than us
-        foreach (var key in context.WatchList.Keys)
+        foreach (BulkString key in context.WatchList.Keys)
         {
             if (context.Variables.ContainsKey(key))
             {
@@ -23,7 +23,7 @@ internal abstract class Exec : ICommand
                 // was it null and it's not now?
                 if (
                        (context.WatchList[key] == null && context.Variables[key].Item1 != null) 
-                    || (context.WatchList[key].ToString() != context.Variables[key].Item1.ToString())
+                    || context.WatchList[key]!.ToString() != context.Variables[key].Item1.ToString()
                     )
                 {
                     context.Transactions = null;
@@ -36,10 +36,10 @@ internal abstract class Exec : ICommand
         Array transResult = [];
         foreach (Array t in context.Transactions)
         {
-            context.Commands.TryGetValue((t.First() as BulkString).ToString() 
+            context.Commands.TryGetValue(((t.First() as BulkString)!).ToString() 
                                          ?? throw new InvalidOperationException(), out CommandHandler? foundCommand);
 
-            byte[] transResponse = await foundCommand.ExecuteAsync(t, [], context);
+            byte[] transResponse = await foundCommand!.ExecuteAsync(t, [], context);
             Token transResponseToken = RespDecoder.Decode(transResponse);
             transResult.Items.Add(transResponseToken);
         }

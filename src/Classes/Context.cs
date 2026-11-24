@@ -1,5 +1,4 @@
 ﻿using System.Net.Sockets;
-using CodeCrafters.Redis.Commands;
 using CodeCrafters.Redis.Helpers;
 using CodeCrafters.Redis.Resp;
 using CodeCrafters.Redis.Stream;

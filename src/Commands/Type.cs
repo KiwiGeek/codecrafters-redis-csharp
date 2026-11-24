@@ -1,6 +1,5 @@
 ﻿using CodeCrafters.Redis.Classes;
 using CodeCrafters.Redis.Resp;
-using CodeCrafters.Redis.Stream;
 using Array = CodeCrafters.Redis.Resp.Array;
 
 namespace CodeCrafters.Redis.Commands;
@@ -14,7 +13,7 @@ internal abstract  class Type : ICommand
 
         if (context.Streams.ContainsKey(key)) return new SimpleString("stream");
         
-        Array getCommand = new ([BulkString.FromString("get"), key]);
+        Array getCommand = [BulkString.FromString("get"), key];
         byte[] getByteArray = await Get.ExecuteAsync(getCommand, [], context);
         Token getToken = RespDecoder.Decode(getByteArray);
         if (getToken.Equals(BulkString.Null)) return new SimpleString("none");

@@ -14,7 +14,7 @@ internal abstract class Watch : ICommand
 
         foreach (Token t in input.Items[1..])
         {
-            BulkString key = t as BulkString;
+            BulkString key = t as BulkString ?? throw new InvalidOperationException();
 
             if (context.Variables.ContainsKey(key))
             {

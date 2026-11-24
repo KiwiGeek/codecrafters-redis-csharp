@@ -63,22 +63,22 @@ internal abstract class Program
     {
         try
         {
-            await using NetworkStream stream = new (client, ownsSocket: false);
+            await using NetworkStream stream = new(client, ownsSocket: false);
 
-            async Task SendCommandAsync(params string[] args)
+            async Task SendCommandAsync(NetworkStream ns, params string[] args)
             {
-                Array command = new (args.Select(BulkString.FromString).ToList<Token>());
-                await stream.WriteAsync(command.ToRespBytes());
+                Array command = [.. args.Select(BulkString.FromString).ToList<Token>()];
+                await ns.WriteAsync(command.ToRespBytes());
             }
 
             // PING
-            await SendCommandAsync("PING");
-            await ReadLineAsync(stream); //             +PONG
-            await SendCommandAsync("REPLCONF", "listening-port", _config.Port.ToString());
+            await SendCommandAsync(stream, "PING");
+            await ReadLineAsync(stream); // +PONG
+            await SendCommandAsync(stream, "REPLCONF", "listening-port", _config.Port.ToString());
             await ReadLineAsync(stream); // +OK
-            await SendCommandAsync("REPLCONF", "capa", "psync2");
+            await SendCommandAsync(stream, "REPLCONF", "capa", "psync2");
             await ReadLineAsync(stream); // +OK
-            await SendCommandAsync("PSYNC", "?", "-1");
+            await SendCommandAsync(stream, "PSYNC", "?", "-1");
             await ReadLineAsync(stream);
             await ReadRdbAsync(stream);
             _ = BeginEventLoopAsync(client);
@@ -95,7 +95,7 @@ internal abstract class Program
 
     private static async Task<string> ReadLineAsync(System.IO.Stream stream)
     {
-        using var buffer = new MemoryStream();
+        using MemoryStream buffer = new ();
         byte[] single = new byte[1];
 
         while (true)
@@ -115,7 +115,7 @@ internal abstract class Program
         return Encoding.UTF8.GetString(buffer.ToArray());
     }
 
-    private static async Task<byte[]> ReadRdbAsync(System.IO.Stream stream)
+    private static async Task/*<byte[]>*/ ReadRdbAsync(System.IO.Stream stream)
     {
         string header = await ReadLineAsync(stream);
 
@@ -127,15 +127,11 @@ internal abstract class Program
         byte[] rdb = new byte[length];
         await stream.ReadExactlyAsync(rdb);
 
-        return rdb;
+        //return rdb;
     }
 
     private static async Task BeginEventLoopAsync(Socket client)
     {
-        Console.WriteLine($"Connected: {client.Connected}");
-        Console.WriteLine($"Available: {client.Available}");
-        Console.WriteLine($"Poll: {client.Poll(0, SelectMode.SelectRead)}");
-
         try
         {
             Context context = new()
@@ -152,50 +148,70 @@ internal abstract class Program
 
             using (client)
             {
+                byte[] buffer = new byte[8192];
+                int buffered = 0;
+
                 while (true)
                 {
-                    byte[] buffer = new byte[1024];
+                    if (buffered == buffer.Length) System.Array.Resize(ref buffer, buffer.Length * 2);
+                    int length = await client.ReceiveAsync(buffer.AsMemory(buffered), SocketFlags.None);
+                    if (length == 0) break;
+                    buffered += length;
+                    int offset = 0;
 
-                    int length = await client.ReceiveAsync(buffer);
-
-                    if (length == 0)
-                        break;
-                    
-                    try
+                    while (offset < buffered)
                     {
-                        Array input = RespDecoder.Decode(buffer[..length]) as Array ??
-                                      throw new InvalidOperationException();
+                        int commandStart = offset;
 
-                        // get the command associated with what we just did; DON'T EXECUTE IT.
-                        Commands.TryGetValue((input.Items.First() as BulkString).ToString()
-                                             ?? throw new InvalidOperationException(),
-                            out CommandHandler? foundCommand);
+                        // Do we have a complete command?
+                        if (!RespDecoder.TryDecode(buffer.AsSpan(0, buffered), ref offset, out Token? token))
+                        {
+                            break;   // Nope; wait for more data.
+                        }
 
-                        if (foundCommand == null)
+                        try
                         {
-                            await client.SendAsync(
-                                new SimpleError($"Command '{input.Items.First()}' not found").ToRespBytes());
+                            Array input = token as Array ?? throw new InvalidOperationException();
+
+                            // Extract only the bytes belonging to this command.
+                            byte[] commandBytes = buffer[commandStart..offset];
+
+                            string commandName = (input.Items.First() as BulkString)?.ToString() ?? throw new InvalidOperationException();
+
+                            Commands.TryGetValue(commandName, out CommandHandler? foundCommand);
+
+                            if (foundCommand == null)
+                            {
+                                await SendAllAsync(client, new SimpleError($"Command '{commandName}' not found"));
+                            }
+                            else if (context.Transactions == null || foundCommand.ExecuteDuringTransaction)
+                            {
+                                byte[] response = await foundCommand.ExecuteAsync(input, commandBytes, context);
+                                if (context.Config.Replication.Role == ReplicationRole.Slave && response.Length == 0) continue;
+                                await client.SendAsync(response);
+                            }
+                            else
+                            {
+                                context.Transactions.Add(input);
+                                await SendAllAsync(client, new SimpleString("QUEUED"));
+                            }
                         }
-                        // are we: a) not in a transaction, or
-                        //         b) that command is allowed during a transaction?
-                        else if (context.Transactions == null || (foundCommand?.ExecuteDuringTransaction ?? false))
+                        catch (Exception ex)
                         {
-                            byte[] response = await foundCommand.ExecuteAsync(input, buffer[..length], context);
-                            // if we're a replica, and we received a blank array back, don't sent it.
-                            if (context.Config.Replication.Role == ReplicationRole.Slave && response.Length == 0) continue;
-                            await client.SendAsync(response);
-                        }
-                        else
-                        {
-                            // we're in a transaction, so let us appends it.
-                            context.Transactions.Add(input);
-                            await client.SendAsync(new SimpleString("QUEUED").ToRespBytes());
+                            await Console.Error.WriteLineAsync($"Command error: {ex}");
+                            await SendAllAsync(client, new SimpleError("ERR internal server error"));
                         }
                     }
-                    catch (Exception ex)
+
+                    // Move any unprocessed bytes to the beginning of the buffer.
+                    if (offset > 0)
                     {
-                        await Console.Error.WriteLineAsync($"Command error: {ex}");
-                        await client.SendAsync("-ERR internal server error\r\n"u8.ToArray());
+                        int remaining = buffered - offset;
+
+                        buffer.AsSpan(offset, remaining)
+                            .CopyTo(buffer.AsSpan());
+
+                        buffered = remaining;
                     }
                 }
             }
@@ -213,4 +229,16 @@ internal abstract class Program
             Console.WriteLine("Client disconnected.");
         }
     }
+
+    private static async Task SendAllAsync(Socket client, ReadOnlyMemory<byte> data)
+    {
+        while (!data.IsEmpty)
+        {
+            int sent = await client.SendAsync(data, SocketFlags.None);
+            if (sent == 0) throw new EndOfStreamException();
+            data = data[sent..];
+        }
+    }
+
+    private static Task SendAllAsync(Socket client, Token data) => SendAllAsync(client, data.ToRespBytes());
 }

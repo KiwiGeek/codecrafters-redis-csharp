@@ -24,7 +24,7 @@ internal abstract class Incr : ICommand
             if (value is Integer integer)
             {
                 integer++;
-                (Token, DateTime) newValue = (new Integer((Integer)integer), context.Variables[variableName].Item2);
+                (Token, DateTime) newValue = (new Integer(integer), context.Variables[variableName].Item2);
                 context.Variables[variableName] = newValue;
                 Watch.UpdatedValue(variableName, integer, context);
                 return integer;

@@ -9,6 +9,7 @@ public abstract class Token
     public static implicit operator Token(long value) => new Integer(value);
 }
 
+// ReSharper disable once UnusedTypeParameter
 public abstract class Token<T> : Token;
 
 public interface IRespDecodable<out TToken> where TToken : Token

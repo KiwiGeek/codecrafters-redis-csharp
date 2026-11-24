@@ -3,13 +3,13 @@
 public static class RespDecoder
 {
 
-    public static Token Decode(byte[] bytes)
+    public static Token Decode(ReadOnlySpan<byte> bytes)
     {
         int offset = 0;
         return Decode(bytes, ref offset);
     }
 
-    public static Token Decode(byte[] bytes, ref int offset)
+    public static Token Decode(ReadOnlySpan<byte> bytes, ref int offset)
     {
         return bytes[offset] switch
         {
@@ -22,12 +22,13 @@ public static class RespDecoder
         };
     }
 
-    public static bool TryDecode(ReadOnlySpan<byte> bytes, out Token? token)
+    public static bool TryDecode(ReadOnlySpan<byte> bytes, ref int offset, out Token? token)
     {
+        int position = offset;
         try
         {
-            int offset = 0;
-            token = Decode(bytes.ToArray(), ref offset);
+            token = Decode(bytes, ref position);
+            offset = position;
             return true;
         }
         catch

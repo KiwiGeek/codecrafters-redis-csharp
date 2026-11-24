@@ -66,7 +66,7 @@ internal abstract class XRead : ICommand
             
             EntryId start;
             // handle "$" as a start point.
-            if (input.Items.ElementAt(i + numberOfStreams).ToString().Equals("$"))
+            if (input.Items.ElementAt(i + numberOfStreams).ToString()!.Equals("$"))
             {
                 // we need to find the current max value in that list.
                 start = redisStream.Entries.Last().Key;

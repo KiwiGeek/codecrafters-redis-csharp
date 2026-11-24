@@ -1,4 +1,5 @@
-﻿using CodeCrafters.Redis.Classes;
+﻿using System.Globalization;
+using CodeCrafters.Redis.Classes;
 using CodeCrafters.Redis.Resp;
 using Array = CodeCrafters.Redis.Resp.Array;
 
@@ -35,7 +36,7 @@ internal abstract class BlPop : ICommand
 
         // for now, we're only going to allow BlPopping from one list.
         BulkString listName = input.Items.ElementAt(1) as BulkString ?? throw new ArgumentException();
-        double timeoutSeconds = Double.Parse((input.Items.ElementAt(2).ToString()!));
+        double timeoutSeconds = Double.Parse((input.Items.ElementAt(2).ToString()!), CultureInfo.InvariantCulture);
         
         // we should see if that list has any items; if it contains entries we pop it and return.
         if (context.Lists.ContainsKey(listName) && context.Lists[listName].Count > 0)

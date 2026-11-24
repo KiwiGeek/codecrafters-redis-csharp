@@ -26,12 +26,12 @@ public class SearchableQueue<T>
     {
         if (predicate == null) throw new ArgumentNullException(nameof(predicate));
 
-        var node = _list.First;
+        LinkedListNode<T>? node = _list.First;
         while (node != null)
         {
             if (predicate(node.Value))
             {
-                var value = node.Value;
+                T value = node.Value;
                 _list.Remove(node);
                 return value;
             }
