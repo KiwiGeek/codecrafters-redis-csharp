@@ -28,7 +28,6 @@ internal abstract class ReplConf : ICommand
         }
         
         throw new InvalidDataException();
-        return new SimpleError("fuck");
     }
 
     public static bool ExecuteDuringTransaction => false;
