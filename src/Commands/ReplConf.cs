@@ -27,6 +27,13 @@ internal abstract class ReplConf : ICommand
             return result;
         }
         
+        if (subCommand.Equals("ack", StringComparison.OrdinalIgnoreCase))
+        {
+            long replicaOffset = Convert.ToInt64(input.Items.ElementAt(2).ToString());
+            context.UpdateReplicaOffset(context.Listener, replicaOffset);
+            return NoResponse.Instance;
+        }
+        
         throw new InvalidDataException();
     }
 

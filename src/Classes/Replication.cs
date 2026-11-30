@@ -9,7 +9,7 @@ internal class Replication
     internal required ReplicationRole Role { get; init; }
     internal string? MasterAddress { get; init; }
     internal ushort? MasterPort { get; init; }
-    internal ulong? ReplicationOffset { get; init; } 
+    internal long ReplicationOffset { get; set; }
     internal string? ReplicationId { get; init; }
     
     internal IPEndPoint ReplicationEndPoint => new(Dns.GetHostAddresses(MasterAddress ?? "127.0.0.1").First(ip => ip.AddressFamily == AddressFamily.InterNetwork), (int?)MasterPort ?? 8080);

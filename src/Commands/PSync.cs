@@ -22,7 +22,10 @@ internal abstract class PSync : ICommand
         byte[] firstResponse = new SimpleString($"FULLRESYNC {context.Config.Replication.ReplicationId} 0").ToRespBytes();
         byte[] fileHeader = Encoding.UTF8.GetBytes($"${emptyRdb.Length}\r\n");
         
-        context.Replicas.Add(context.Listener);
+        lock (context.Replicas)
+        {
+            context.Replicas.Add((context.Listener, 0));
+        }
         
         return new RawResponse([.. firstResponse, .. fileHeader, .. emptyRdb]);
     }

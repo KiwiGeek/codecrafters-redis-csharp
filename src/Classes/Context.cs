@@ -16,6 +16,39 @@ internal record Context
     internal required Dictionary<BulkString, Token?> WatchList { get; init; }
     internal required Dictionary<string, CommandHandler> Commands { get; init; }
     internal required RedisConfig Config { get; init; }
-    internal required List<Socket> Replicas { get; init; }
+    internal required List<(Socket Socket, long AcknowledgedOffset)> Replicas { get; init; }
+
+    internal long LastWriteOffset { get; set; }
     internal required int BytesProcessed { get; set; }
+    internal void UpdateReplicaOffset(Socket socket, long offset)
+    {
+        lock (Replicas)
+        {
+            int index = Replicas.FindIndex(r => r.Socket == socket);
+
+            if (index >= 0)
+            {
+                Replicas[index] = (
+                    socket,
+                    Math.Max(Replicas[index].AcknowledgedOffset, offset)
+                );
+            }
+        }
+    }
+
+    internal int CountConfirmedReplicas(long offset)
+    {
+        lock (Replicas)
+        {
+            return Replicas.Count(r => r.AcknowledgedOffset >= offset);
+        }
+    }
+
+    internal Socket[] GetReplicaSockets()
+    {
+        lock (Replicas)
+        {
+            return Replicas.Select(r => r.Socket).ToArray();
+        }
+    }
 }

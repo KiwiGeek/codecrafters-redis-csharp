@@ -54,10 +54,15 @@ internal abstract class Set : ICommand
 
         if (context.Config.Replication.Role == ReplicationRole.Master)
         {
-            foreach (Socket replica in context.Replicas)
+            context.Config.Replication.ReplicationOffset += rawRequest.Length;
+
+            context.LastWriteOffset = context.Config.Replication.ReplicationOffset;
+
+            foreach (Socket socket in context.GetReplicaSockets())
             {
-                await replica.SendAsync(rawRequest);
+                await socket.SendAsync(rawRequest);
             }
+
             return new SimpleString("OK");
         }
         

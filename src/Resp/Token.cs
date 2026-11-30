@@ -16,3 +16,12 @@ public interface IRespDecodable<out TToken> where TToken : Token
 {
     static abstract TToken Decode(ReadOnlySpan<byte> data, ref int offset);
 }
+
+public sealed class NoResponse : Token
+{
+    public static NoResponse Instance { get; } = new();
+
+    private NoResponse() { }
+
+    public override byte[] ToRespBytes() => [];
+}
