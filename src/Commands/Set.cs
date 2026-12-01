@@ -52,11 +52,11 @@ internal abstract class Set : ICommand
         context.Variables[key] = (value, expiry);
         Watch.UpdatedValue(key, value, context);
 
-        if (context.Config.Replication.Role == ReplicationRole.Master)
+        if (context.RedisConfig.Replication.Role == ReplicationRole.Master)
         {
-            context.Config.Replication.ReplicationOffset += rawRequest.Length;
+            context.RedisConfig.Replication.ReplicationOffset += rawRequest.Length;
 
-            context.LastWriteOffset = context.Config.Replication.ReplicationOffset;
+            context.LastWriteOffset = context.RedisConfig.Replication.ReplicationOffset;
 
             foreach (Socket socket in context.GetReplicaSockets())
             {

@@ -10,7 +10,11 @@ internal static class Program
     {
         CommandLineSettings cliSettings = CommandLineParser.Parse(args);
 
-        RedisConfig config = new()
+        KeyValueDict config = new();
+        if (cliSettings.Directory != null) config.Add("dir", cliSettings.Directory);
+        if (cliSettings.DbFileName != null) config.Add("dbfilename", cliSettings.DbFileName);
+        
+        RedisConfig redisConfig = new()
         {
             Port = cliSettings.Port,
             Replication = new Replication
@@ -26,10 +30,11 @@ internal static class Program
                 ReplicationId = cliSettings.ReplicaOfAddress != null
                     ? null
                     : Generators.Alphanumeric(40).ToLowerInvariant()
-            }
+            },
+            KeyValueConfig = config
         };
 
-        RedisServer server = new(config);
+        RedisServer server = new(redisConfig);
 
         await server.RunAsync();
     }

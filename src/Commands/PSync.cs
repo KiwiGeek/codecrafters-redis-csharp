@@ -19,7 +19,7 @@ internal abstract class PSync : ICommand
             0xf0, 0x6e, 0x3b, 0xfe, 0xc0, 0xff, 0x5a, 0xa2
         ];
 
-        byte[] firstResponse = new SimpleString($"FULLRESYNC {context.Config.Replication.ReplicationId} 0").ToRespBytes();
+        byte[] firstResponse = new SimpleString($"FULLRESYNC {context.RedisConfig.Replication.ReplicationId} 0").ToRespBytes();
         byte[] fileHeader = Encoding.UTF8.GetBytes($"${emptyRdb.Length}\r\n");
         
         lock (context.Replicas)

@@ -8,7 +8,7 @@ using CodeCrafters.Redis.Stream;
 
 namespace CodeCrafters.Redis.Classes;
 
-internal sealed class RedisServer(RedisConfig config)
+internal sealed class RedisServer(RedisConfig redisConfig)
 {
     private readonly Dictionary<BulkString, (Token, DateTime)> _variables = new(new BulkStringComparer());
     private readonly Dictionary<BulkString, List<Token>> _lists = new(new BulkStringComparer());
@@ -18,14 +18,14 @@ internal sealed class RedisServer(RedisConfig config)
 
     internal async Task RunAsync()
     {
-        if (config.Replication.Role == ReplicationRole.Slave)
+        if (redisConfig.Replication.Role == ReplicationRole.Slave)
         {
             TcpClient replicaClient = new();
-            await replicaClient.ConnectAsync(config.Replication.ReplicationEndPoint);
+            await replicaClient.ConnectAsync(redisConfig.Replication.ReplicationEndPoint);
             _ = ConnectToMasterAsync(replicaClient);
         }
 
-        TcpListener server = new(IPAddress.Any, config.Port);
+        TcpListener server = new(IPAddress.Any, redisConfig.Port);
         server.Start();
 
         try
@@ -48,7 +48,7 @@ internal sealed class RedisServer(RedisConfig config)
         {
             try
             {
-                await ReplicationHandshake.ExecuteAsync(client.Client, config);
+                await ReplicationHandshake.ExecuteAsync(client.Client, redisConfig);
                 await HandleConnectionAsync(client.Client);
             }
             catch (Exception ex)
@@ -75,7 +75,7 @@ internal sealed class RedisServer(RedisConfig config)
             Streams = _streams,
             Commands = _commands,
             WatchList = [],
-            Config = config,
+            RedisConfig = redisConfig,
             Replicas = _replicas,
             BytesProcessed = 0
         };

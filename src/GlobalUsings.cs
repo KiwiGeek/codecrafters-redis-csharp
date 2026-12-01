@@ -1,0 +1,1 @@
+﻿global using KeyValueDict = System.Collections.Generic.Dictionary<string, string>;

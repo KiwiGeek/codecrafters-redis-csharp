@@ -9,7 +9,7 @@ internal abstract class Ping : ICommand
 {
     public static async Task<Token> ExecuteAsync(Array _, byte[] __, Context context)
     {
-        if (context.Config.Replication.Role == ReplicationRole.Slave) return new RawResponse([]);
+        if (context.RedisConfig.Replication.Role == ReplicationRole.Slave) return new RawResponse([]);
         return new SimpleString("PONG");
     }
     

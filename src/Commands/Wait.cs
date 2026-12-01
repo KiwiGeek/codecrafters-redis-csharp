@@ -30,7 +30,7 @@ internal abstract class Wait : ICommand
 
         byte[] request = getAck.ToRespBytes();
 
-        context.Config.Replication.ReplicationOffset += request.Length;
+        context.RedisConfig.Replication.ReplicationOffset += request.Length;
 
         foreach (Socket socket in context.GetReplicaSockets())
         {

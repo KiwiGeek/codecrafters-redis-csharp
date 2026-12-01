@@ -9,6 +9,9 @@ internal static class CommandLineParser
         ushort port = 6379;
         string? replicateHost = null;
         ushort? replicatePort = null;
+        string? directory = null;
+        string? dbFileName = null;
+        
         // find index of first --port or -p, if any
         int portIndex = Array.FindIndex(args, arg => arg == "--port" || arg == "-p");
         if (portIndex != -1) ushort.TryParse(args[portIndex + 1], out port);
@@ -22,6 +25,14 @@ internal static class CommandLineParser
             replicatePort = ushort.Parse(args[replicaOfIndex + 1].Split(" ").ElementAt(1));
         }
         
-        return new CommandLineSettings(port, replicateHost, replicatePort);
+        // find any dirs
+        int dbIndex = Array.FindIndex(args, arg => arg == "--dir");
+        if (dbIndex != -1) directory = args[dbIndex + 1];
+        
+        // find any dbFileName
+        int dbFileNameIndex = Array.FindIndex(args, arg => arg == "--dbfilename");
+        if (dbFileNameIndex != -1) dbFileName = args[dbFileNameIndex + 1];
+        
+        return new CommandLineSettings(port, replicateHost, replicatePort, directory, dbFileName);
     }
 }
