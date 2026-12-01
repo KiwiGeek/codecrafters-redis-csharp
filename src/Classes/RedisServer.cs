@@ -1,4 +1,5 @@
-﻿using System.Net;
+﻿using System.Diagnostics.CodeAnalysis;
+using System.Net;
 using System.Net.Sockets;
 using CodeCrafters.Redis.Comparers;
 using CodeCrafters.Redis.Enums;
@@ -8,24 +9,40 @@ using CodeCrafters.Redis.Stream;
 
 namespace CodeCrafters.Redis.Classes;
 
-internal sealed class RedisServer(RedisConfig redisConfig)
+internal sealed class RedisServer
 {
     private readonly Dictionary<BulkString, (Token, DateTime)> _variables = new(new BulkStringComparer());
     private readonly Dictionary<BulkString, List<Token>> _lists = new(new BulkStringComparer());
     private readonly Dictionary<BulkString, RedisStream> _streams = new(new BulkStringComparer());
     private readonly Dictionary<string, CommandHandler> _commands = CommandHelpers.DiscoverCommands();
     private readonly List<(Socket Socket, long AcknowledgedOffset)> _replicas = [];
+    internal required RedisConfig RedisConfig;
 
+    [SetsRequiredMembers]
+    internal RedisServer(RedisConfig redisConfig)
+    {
+        RedisConfig = redisConfig;
+        
+        // if we were supplied a dbfilename, we should ingest that file.
+        if (RedisConfig.KeyValueConfig.ContainsKey("dbfilename") && RedisConfig.KeyValueConfig.ContainsKey("dir"))
+        {
+            if (File.Exists(Path.Join(RedisConfig.KeyValueConfig["dir"], RedisConfig.KeyValueConfig["dbfilename"])))
+            {
+                RdbHelpers.ReadRdb(Path.Join(RedisConfig.KeyValueConfig["dir"], RedisConfig.KeyValueConfig["dbfilename"]), _variables, out _);
+            }
+        }
+    }
+    
     internal async Task RunAsync()
     {
-        if (redisConfig.Replication.Role == ReplicationRole.Slave)
+        if (RedisConfig.Replication.Role == ReplicationRole.Slave)
         {
             TcpClient replicaClient = new();
-            await replicaClient.ConnectAsync(redisConfig.Replication.ReplicationEndPoint);
+            await replicaClient.ConnectAsync(RedisConfig.Replication.ReplicationEndPoint);
             _ = ConnectToMasterAsync(replicaClient);
         }
 
-        TcpListener server = new(IPAddress.Any, redisConfig.Port);
+        TcpListener server = new(IPAddress.Any, RedisConfig.Port);
         server.Start();
 
         try
@@ -48,7 +65,7 @@ internal sealed class RedisServer(RedisConfig redisConfig)
         {
             try
             {
-                await ReplicationHandshake.ExecuteAsync(client.Client, redisConfig);
+                await ReplicationHandshake.ExecuteAsync(client.Client, RedisConfig);
                 await HandleConnectionAsync(client.Client);
             }
             catch (Exception ex)
@@ -75,7 +92,7 @@ internal sealed class RedisServer(RedisConfig redisConfig)
             Streams = _streams,
             Commands = _commands,
             WatchList = [],
-            RedisConfig = redisConfig,
+            RedisConfig = RedisConfig,
             Replicas = _replicas,
             BytesProcessed = 0
         };
