@@ -1,0 +1,18 @@
+﻿using CodeCrafters.Redis.Classes;
+
+namespace CodeCrafters.Redis.Helpers;
+
+public static class AOFHelpers
+{
+
+    public static void AOFStartup(KeyValueDict config)
+    {
+        if (config["appendonly"].Equals("yes", StringComparison.OrdinalIgnoreCase))
+        {
+            // create the directory
+            string appendOnlyPath = Path.Join(config["dir"], config["appenddirname"]);
+            Directory.CreateDirectory(appendOnlyPath);
+        }
+    }
+    
+}

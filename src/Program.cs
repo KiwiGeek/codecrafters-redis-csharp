@@ -18,6 +18,8 @@ internal static class Program
         config.Add("appendfilename", cliSettings.AppendFileName ??"appendonly.aof");
         config.Add("appendfsync", cliSettings.AppendFSync ?? "everysec");
         
+        AOFHelpers.AOFStartup(config);
+        
         RedisConfig redisConfig = new()
         {
             Port = cliSettings.Port,
