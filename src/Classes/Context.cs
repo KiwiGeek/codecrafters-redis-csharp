@@ -17,9 +17,9 @@ internal record Context
     internal required Dictionary<string, CommandHandler> Commands { get; init; }
     internal required RedisConfig RedisConfig { get; init; }
     internal required List<(Socket Socket, long AcknowledgedOffset)> Replicas { get; init; }
-
     internal long LastWriteOffset { get; set; }
     internal required int BytesProcessed { get; set; }
+    
     internal void UpdateReplicaOffset(Socket socket, long offset)
     {
         lock (Replicas)
@@ -35,7 +35,7 @@ internal record Context
             }
         }
     }
-
+    
     internal int CountConfirmedReplicas(long offset)
     {
         lock (Replicas)

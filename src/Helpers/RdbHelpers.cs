@@ -38,6 +38,7 @@ internal static class RdbHelpers
                     break;
                 case 0xFC:
                     // expiretimems
+                    ReadKeyValuePairWithMillisecondExpiration(data, variables, ref pointer);
                     break;
                 case 0xFD:
                     //expiretime
@@ -64,6 +65,22 @@ internal static class RdbHelpers
         string key = ReadString(data, ref pointer);
         string value = ReadString(data, ref pointer);
         variables.Add(BulkString.FromString(key), (BulkString.FromString(value), DateTime.MaxValue));
+    }
+    
+    private static void ReadKeyValuePairWithMillisecondExpiration(ReadOnlySpan<byte> data, Dictionary<BulkString, (Token, DateTime)> variables, ref int pointer)
+    {
+        ulong expirationms = BinaryPrimitives.ReadUInt64LittleEndian(data[pointer..(pointer+8)]);
+        pointer += 9;
+        string key = ReadString(data, ref pointer);
+        string value = ReadString(data, ref pointer);
+        variables.Add(BulkString.FromString(key), (BulkString.FromString(value), UnixTimeStampToDateTime(expirationms)));
+    }
+    
+    public static DateTime UnixTimeStampToDateTime(ulong unixTimeStamp)
+    {
+        DateTime dateTime = new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc);
+        dateTime = dateTime.AddMilliseconds(unixTimeStamp).ToLocalTime();
+        return dateTime;
     }
     
     private static (int databaseTableSize, int expiryTableSize) ReadResizeDb(ReadOnlySpan<byte> data, ref int pointer)

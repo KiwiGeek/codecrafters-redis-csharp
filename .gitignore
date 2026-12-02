@@ -403,3 +403,7 @@ ASALocalRun/
 
 # Local History for Visual Studio
 .localhistory/
+/with-expiry.rdb
+/single-key.rdb
+/multiple-keys.rdb
+/dump.rdb
