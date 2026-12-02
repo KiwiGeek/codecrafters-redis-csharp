@@ -12,6 +12,10 @@ public static class AOFHelpers
             // create the directory
             string appendOnlyPath = Path.Join(config["dir"], config["appenddirname"]);
             Directory.CreateDirectory(appendOnlyPath);
+            
+            // create the append only file.
+            string appendOnlyFileName = $"{config["appendfilename"]}.1.incr.aof";
+            File.Create(Path.Join(appendOnlyPath, appendOnlyFileName)).Dispose();
         }
     }
     
