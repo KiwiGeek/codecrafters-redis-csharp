@@ -1,4 +1,5 @@
 ﻿using CodeCrafters.Redis.Classes;
+using CodeCrafters.Redis.Helpers;
 using CodeCrafters.Redis.Resp;
 using Array = CodeCrafters.Redis.Resp.Array;
 
@@ -7,7 +8,7 @@ namespace CodeCrafters.Redis.Commands;
 internal abstract class Incr : ICommand
 {
     
-    public static async Task<Token> ExecuteAsync(Array input, byte[] _, Context context)
+    public static async Task<Token> ExecuteAsync(Array input, byte[] rawRequest, Context context)
     {
         BulkString variableName = input.Items.ElementAt(1) as BulkString ?? throw new InvalidCastException();
         
@@ -27,6 +28,7 @@ internal abstract class Incr : ICommand
                 (Token, DateTime) newValue = (new Integer(integer), context.Variables[variableName].Item2);
                 context.Variables[variableName] = newValue;
                 Watch.UpdatedValue(variableName, integer, context);
+                AOFHelpers.AOFWrite(rawRequest);
                 return integer;
             }
         }

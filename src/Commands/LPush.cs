@@ -1,4 +1,5 @@
 ﻿using CodeCrafters.Redis.Classes;
+using CodeCrafters.Redis.Helpers;
 using CodeCrafters.Redis.Resp;
 using Array = CodeCrafters.Redis.Resp.Array;
 
@@ -6,7 +7,7 @@ namespace CodeCrafters.Redis.Commands;
 
 internal abstract class LPush : ICommand
 {
-    public static async Task<Token> ExecuteAsync(Array input, byte[] _, Context context)
+    public static async Task<Token> ExecuteAsync(Array input, byte[] rawRequest, Context context)
     {
         BulkString listName = input.Items.ElementAt(1) as BulkString ?? throw new InvalidOperationException();
         if (!context.Lists.ContainsKey(listName)) { context.Lists.Add(listName, []); }
@@ -19,6 +20,7 @@ internal abstract class LPush : ICommand
             if (BlPop.GotListItem(listName, context)) itemsWeAddedWhichWereConsumed++;
         }
 
+        AOFHelpers.AOFWrite(rawRequest);
         return context.Lists[listName].Count + itemsWeAddedWhichWereConsumed;
 
     }
