@@ -5,4 +5,8 @@ public record CommandLineSettings(
     string? ReplicaOfAddress = null, 
     ushort? ReplicaOfPort = null,
     string? Directory = null,
-    string? DbFileName = null);
+    string? DbFileName = null,
+    string? AppendOnly = null,
+    string? AppendDirectory = null,
+    string? AppendFileName = null,
+    string? AppendFSync = null);

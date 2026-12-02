@@ -13,10 +13,10 @@ internal static class Program
         KeyValueDict config = new();
         config.Add("dir", cliSettings.Directory ?? Environment.CurrentDirectory);
         if (cliSettings.DbFileName != null) config.Add("dbfilename", cliSettings.DbFileName);
-        config.Add("appendonly", "no");
-        config.Add("appenddirname", "appendonlydir");
-        config.Add("appendfilename", "appendonly.aof");
-        config.Add("appendfsync", "everysec");
+        config.Add("appendonly", cliSettings.AppendOnly ?? "no");
+        config.Add("appenddirname", cliSettings.AppendDirectory ?? "appendonlydir");
+        config.Add("appendfilename", cliSettings.AppendFileName ??"appendonly.aof");
+        config.Add("appendfsync", cliSettings.AppendFSync ?? "everysec");
         
         RedisConfig redisConfig = new()
         {

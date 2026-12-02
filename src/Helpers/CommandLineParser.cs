@@ -11,6 +11,10 @@ internal static class CommandLineParser
         ushort? replicatePort = null;
         string? directory = null;
         string? dbFileName = null;
+        string? appendOnly = null;
+        string? appendDirectory = null;
+        string? appendFileName = null;
+        string? appendFSync = null;
         
         // find index of first --port or -p, if any
         int portIndex = Array.FindIndex(args, arg => arg == "--port" || arg == "-p");
@@ -33,6 +37,22 @@ internal static class CommandLineParser
         int dbFileNameIndex = Array.FindIndex(args, arg => arg == "--dbfilename");
         if (dbFileNameIndex != -1) dbFileName = args[dbFileNameIndex + 1];
         
-        return new CommandLineSettings(port, replicateHost, replicatePort, directory, dbFileName);
+        // find any appendOnly
+        int appendOnlyIndex = Array.FindIndex(args, arg => arg == "--appendonly");
+        if (appendOnlyIndex != -1) appendOnly = args[appendOnlyIndex + 1];    
+       
+        // find any appenddirname
+        int appendDirNameIndex = Array.FindIndex(args, arg => arg == "--appenddirname");
+        if (appendDirNameIndex != -1) appendDirectory = args[appendDirNameIndex + 1];    
+        
+        // find any appendfilename
+        int appendFileNameIndex = Array.FindIndex(args, arg => arg == "--appendfilename");
+        if (appendFileNameIndex != -1) appendFileName = args[appendFileNameIndex + 1];      
+        
+        // find any appendfsync
+        int appendFSyncIndex = Array.FindIndex(args, arg => arg == "--appendfsync");
+        if (appendFSyncIndex != -1) appendFSync = args[appendFSyncIndex + 1];           
+        
+        return new CommandLineSettings(port, replicateHost, replicatePort, directory, dbFileName, appendOnly, appendDirectory, appendFileName, appendFSync);
     }
 }
