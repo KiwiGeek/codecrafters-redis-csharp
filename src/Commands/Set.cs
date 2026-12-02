@@ -1,6 +1,7 @@
 ﻿using System.Net.Sockets;
 using CodeCrafters.Redis.Classes;
 using CodeCrafters.Redis.Enums;
+using CodeCrafters.Redis.Helpers;
 using CodeCrafters.Redis.Resp;
 using Array = CodeCrafters.Redis.Resp.Array;
 
@@ -62,7 +63,7 @@ internal abstract class Set : ICommand
             {
                 await socket.SendAsync(rawRequest);
             }
-
+            AOFHelpers.AOFWrite(rawRequest);
             return new SimpleString("OK");
         }
         
