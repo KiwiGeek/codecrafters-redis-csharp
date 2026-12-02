@@ -11,8 +11,12 @@ internal static class Program
         CommandLineSettings cliSettings = CommandLineParser.Parse(args);
 
         KeyValueDict config = new();
-        if (cliSettings.Directory != null) config.Add("dir", cliSettings.Directory);
+        config.Add("dir", cliSettings.Directory ?? Environment.CurrentDirectory);
         if (cliSettings.DbFileName != null) config.Add("dbfilename", cliSettings.DbFileName);
+        config.Add("appendonly", "no");
+        config.Add("appenddirname", "appendonlydir");
+        config.Add("appendfilename", "appendonly.aof");
+        config.Add("appendfsync", "everysec");
         
         RedisConfig redisConfig = new()
         {
