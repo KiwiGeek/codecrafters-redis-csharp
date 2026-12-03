@@ -39,6 +39,11 @@ public static class AOFHelpers
         
     }
 
+    public static byte[]? AOFGetBytes()
+    {
+        return _aofFilePath == null ? null : File.ReadAllBytes(_aofFilePath!);
+    }
+
     public static void AOFWrite(byte[] token)
     {
         if (_manifestFilePath != null) File.AppendAllBytes(_aofFilePath!, token);

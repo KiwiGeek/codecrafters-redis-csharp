@@ -1,4 +1,5 @@
 ﻿using System.Net.Sockets;
+using System.Security.Cryptography;
 using CodeCrafters.Redis.Helpers;
 using CodeCrafters.Redis.Resp;
 using Array = CodeCrafters.Redis.Resp.Array;
@@ -15,6 +16,11 @@ internal sealed class RedisConnection(Context context)
         {
             using (Socket)
             {
+                byte[]? aofBytes = AOFHelpers.AOFGetBytes();
+                if (aofBytes != null)
+                {
+                    await ReplayAOFFileBytes(aofBytes);
+                }
                 await ReceiveCommandsAsync();
             }
         }
@@ -37,6 +43,21 @@ internal sealed class RedisConnection(Context context)
         }
     }
 
+    private async Task ReplayAOFFileBytes(byte[] aofBytes)
+    {
+        int offset = 0;
+        while (offset < aofBytes.Length)
+        {
+            int commandStart = offset;
+            if (!RespDecoder.TryDecode(aofBytes, ref offset, out Token? token))
+            {
+                throw new InvalidDataException($"Invalid or incomplete AOF command at offset {commandStart}.");
+            } 
+            byte[] commandBytes = aofBytes[commandStart..offset];
+            await ProcessCommandAsync(token, commandBytes, true);
+        }
+    }
+    
     private async Task ReceiveCommandsAsync()
     {
         byte[] buffer = new byte[8192];
@@ -77,19 +98,22 @@ internal sealed class RedisConnection(Context context)
         }
     }
 
-    private async Task ProcessCommandAsync(Token? token, byte[] commandBytes)
+    private async Task ProcessCommandAsync(Token? token, byte[] commandBytes, bool replaying = false)
     {
         try
         {
             Array input = token as Array ?? throw new InvalidOperationException();
             Token response = await ExecuteCommandAsync(input, commandBytes);
-            byte[] responseBytes = response.ToRespBytes();
-
-            if (responseBytes.Length > 0)
+            if (!replaying)
             {
-                await Socket.SendAllAsync(responseBytes.AsMemory());
-            }
+                byte[] responseBytes = response.ToRespBytes();
 
+                if (responseBytes.Length > 0)
+                {
+                    await Socket.SendAllAsync(responseBytes.AsMemory());
+                }
+            }
+            
             context.BytesProcessed += commandBytes.Length;
         }
         catch (Exception ex)
