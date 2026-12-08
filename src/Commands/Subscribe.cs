@@ -1,0 +1,20 @@
+﻿using CodeCrafters.Redis.Classes;
+using CodeCrafters.Redis.Resp;
+using Array = CodeCrafters.Redis.Resp.Array;
+
+namespace CodeCrafters.Redis.Commands;
+
+internal abstract class Subscribe : ICommand
+{
+    public static async Task<Token> ExecuteAsync(Array input, byte[] rawRequest, Context context)
+    {
+        BulkString channel = input.Items.ElementAt(1) as BulkString ?? throw new InvalidOperationException();
+        Array response = [];
+        response.Items.Add(BulkString.FromString("subscribe"));
+        response.Items.Add(channel);
+        response.Items.Add(new Integer(1));
+        return response;
+    }
+    
+    public static bool ExecuteDuringTransaction => false;
+}
