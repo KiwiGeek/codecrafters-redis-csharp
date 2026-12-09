@@ -19,6 +19,7 @@ internal record Context
     internal required List<(Socket Socket, long AcknowledgedOffset)> Replicas { get; init; }
     internal long LastWriteOffset { get; set; }
     internal required int BytesProcessed { get; set; }
+    internal required SocketSubscriptionMultiMap Subscriptions { get; init; }
     
     internal void UpdateReplicaOffset(Socket socket, long offset)
     {

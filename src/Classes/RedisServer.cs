@@ -24,13 +24,9 @@ internal sealed class RedisServer
         RedisConfig = redisConfig;
         
         // if we were supplied a dbfilename, we should ingest that file.
-        if (RedisConfig.KeyValueConfig.ContainsKey("dbfilename") && RedisConfig.KeyValueConfig.ContainsKey("dir"))
-        {
-            if (File.Exists(Path.Join(RedisConfig.KeyValueConfig["dir"], RedisConfig.KeyValueConfig["dbfilename"])))
-            {
-                RdbHelpers.ReadRdb(Path.Join(RedisConfig.KeyValueConfig["dir"], RedisConfig.KeyValueConfig["dbfilename"]), _variables, out _);
-            }
-        }
+        if (!RedisConfig.KeyValueConfig.ContainsKey("dbfilename") || !RedisConfig.KeyValueConfig.ContainsKey("dir")) return;
+        if (!File.Exists(Path.Join(RedisConfig.KeyValueConfig["dir"], RedisConfig.KeyValueConfig["dbfilename"]))) return;
+        RdbHelpers.ReadRdb(Path.Join(RedisConfig.KeyValueConfig["dir"], RedisConfig.KeyValueConfig["dbfilename"]), _variables, out _);
     }
     
     internal async Task RunAsync()
@@ -94,7 +90,8 @@ internal sealed class RedisServer
             WatchList = [],
             RedisConfig = RedisConfig,
             Replicas = _replicas,
-            BytesProcessed = 0
+            BytesProcessed = 0,
+            Subscriptions = new SocketSubscriptionMultiMap()
         };
     }
 }
