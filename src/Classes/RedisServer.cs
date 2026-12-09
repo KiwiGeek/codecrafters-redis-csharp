@@ -15,6 +15,7 @@ internal sealed class RedisServer
     private readonly Dictionary<BulkString, List<Token>> _lists = new(new BulkStringComparer());
     private readonly Dictionary<BulkString, RedisStream> _streams = new(new BulkStringComparer());
     private readonly Dictionary<string, CommandHandler> _commands = CommandHelpers.DiscoverCommands();
+    private readonly SocketSubscriptionMultiMap _subscriptions = new();
     private readonly List<(Socket Socket, long AcknowledgedOffset)> _replicas = [];
     internal required RedisConfig RedisConfig;
 
@@ -91,7 +92,7 @@ internal sealed class RedisServer
             RedisConfig = RedisConfig,
             Replicas = _replicas,
             BytesProcessed = 0,
-            Subscriptions = new SocketSubscriptionMultiMap()
+            Subscriptions = _subscriptions
         };
     }
 }
