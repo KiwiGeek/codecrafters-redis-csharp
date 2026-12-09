@@ -15,4 +15,5 @@ internal abstract class Discard : ICommand
     }
     
     public static bool ExecuteDuringTransaction => true;
+    public static bool ExecuteDuringSubscription => false;
 }

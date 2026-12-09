@@ -13,4 +13,5 @@ internal abstract class Unwatch : ICommand
     }
 
     public static bool ExecuteDuringTransaction => true;
+    public static bool ExecuteDuringSubscription => false;
 }

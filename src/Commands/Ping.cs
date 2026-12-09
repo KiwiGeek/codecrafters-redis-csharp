@@ -14,4 +14,5 @@ internal abstract class Ping : ICommand
     }
     
     public static bool ExecuteDuringTransaction => false;
+    public static bool ExecuteDuringSubscription => true;
 }

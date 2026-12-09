@@ -49,4 +49,5 @@ internal abstract class XRange : ICommand
     }
     
     public static bool ExecuteDuringTransaction => false;
+    public static bool ExecuteDuringSubscription => false;
 }

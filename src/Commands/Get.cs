@@ -20,4 +20,5 @@ internal abstract class Get : ICommand
     }
     
     public static bool ExecuteDuringTransaction => false;
+    public static bool ExecuteDuringSubscription => false;
 }

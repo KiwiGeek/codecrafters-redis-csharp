@@ -128,4 +128,5 @@ internal abstract class XRead : ICommand
     }
     
     public static bool ExecuteDuringTransaction => false;
+    public static bool ExecuteDuringSubscription => false;
 }

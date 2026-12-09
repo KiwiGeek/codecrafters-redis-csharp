@@ -1,5 +1,4 @@
-﻿using System.Net.Mime;
-using CodeCrafters.Redis.Classes;
+﻿using CodeCrafters.Redis.Classes;
 using CodeCrafters.Redis.Resp;
 using Array = CodeCrafters.Redis.Resp.Array;
 
@@ -16,8 +15,10 @@ internal abstract class Subscribe : ICommand
         response.Items.Add(BulkString.FromString("subscribe"));
         response.Items.Add(channel);
         response.Items.Add(context.Subscriptions.GetValues(context.Listener).Count());
+        context.InSubscribeMode = true;
         return response;
     }
     
     public static bool ExecuteDuringTransaction => false;
+    public static bool ExecuteDuringSubscription => true;
 }

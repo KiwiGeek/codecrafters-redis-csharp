@@ -15,4 +15,5 @@ internal abstract class LLen : ICommand
     }
     
     public static bool ExecuteDuringTransaction => false;
+    public static bool ExecuteDuringSubscription => false;
 }

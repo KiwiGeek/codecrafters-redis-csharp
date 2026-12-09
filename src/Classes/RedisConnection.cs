@@ -138,6 +138,11 @@ internal sealed class RedisConnection(Context context)
             return new SimpleString("QUEUED");
         }
 
+        if (context.InSubscribeMode && !command.ExecuteDuringSubscription)
+        {
+            return new SimpleError($"ERR Can't execute '{commandName}' during Subscription");
+        }
+
         return await command.ExecuteAsync(input, commandBytes, context);
     }
 }

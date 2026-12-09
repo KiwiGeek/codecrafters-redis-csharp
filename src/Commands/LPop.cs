@@ -39,4 +39,5 @@ internal abstract class LPop : ICommand
     }
     
     public static bool ExecuteDuringTransaction => false;
+    public static bool ExecuteDuringSubscription => false;
 }

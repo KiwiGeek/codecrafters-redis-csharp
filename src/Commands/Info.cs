@@ -46,4 +46,5 @@ internal abstract class Info : ICommand
     
     
     public static bool ExecuteDuringTransaction => false;
+    public static bool ExecuteDuringSubscription => false;
 }

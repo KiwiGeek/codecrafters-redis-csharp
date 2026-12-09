@@ -72,4 +72,5 @@ internal abstract class Set : ICommand
     }
     
     public static bool ExecuteDuringTransaction => false;
+    public static bool ExecuteDuringSubscription => false;
 }

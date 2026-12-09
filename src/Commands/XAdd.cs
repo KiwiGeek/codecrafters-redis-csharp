@@ -93,4 +93,5 @@ internal abstract class XAdd : ICommand
     }
     
     public static bool ExecuteDuringTransaction => false;
+    public static bool ExecuteDuringSubscription => false;
 }

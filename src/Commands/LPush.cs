@@ -26,4 +26,5 @@ internal abstract class LPush : ICommand
     }
     
     public static bool ExecuteDuringTransaction => false;
+    public static bool ExecuteDuringSubscription => false;
 }

@@ -36,6 +36,7 @@ internal abstract class Watch : ICommand
     }
     
     public static bool ExecuteDuringTransaction => true;
+    public static bool ExecuteDuringSubscription => false;
 
     internal static void UpdatedValue(BulkString key, Token newValue, Context context)
     {

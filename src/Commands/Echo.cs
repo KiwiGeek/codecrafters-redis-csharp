@@ -13,4 +13,5 @@ internal abstract class Echo : ICommand
     }
     
     public static bool ExecuteDuringTransaction => false;
+    public static bool ExecuteDuringSubscription => false;
 }

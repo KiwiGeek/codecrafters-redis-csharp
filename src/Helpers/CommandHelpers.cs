@@ -24,5 +24,5 @@ internal static class CommandHelpers
             StringComparer.OrdinalIgnoreCase);
     }
     
-    internal static CommandHandler CreateHandler<T>() where T : ICommand => new (typeof(T), T.ExecuteAsync, T.ExecuteDuringTransaction);
+    internal static CommandHandler CreateHandler<T>() where T : ICommand => new (typeof(T), T.ExecuteAsync, T.ExecuteDuringTransaction, T.ExecuteDuringSubscription);
 }

@@ -37,4 +37,5 @@ internal abstract class Incr : ICommand
     }
     
     public static bool ExecuteDuringTransaction => false;
+    public static bool ExecuteDuringSubscription => false;
 }

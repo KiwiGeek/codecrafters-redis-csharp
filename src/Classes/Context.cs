@@ -20,6 +20,7 @@ internal record Context
     internal long LastWriteOffset { get; set; }
     internal required int BytesProcessed { get; set; }
     internal required SocketSubscriptionMultiMap Subscriptions { get; init; }
+    internal bool InSubscribeMode { get; set; }
     
     internal void UpdateReplicaOffset(Socket socket, long offset)
     {

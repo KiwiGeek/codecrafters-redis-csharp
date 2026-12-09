@@ -50,4 +50,5 @@ internal abstract class Wait : ICommand
     }
 
     public static bool ExecuteDuringTransaction => false;
+    public static bool ExecuteDuringSubscription => false;
 }

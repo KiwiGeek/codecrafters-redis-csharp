@@ -49,4 +49,5 @@ internal abstract class Exec : ICommand
     }
     
     public static bool ExecuteDuringTransaction => true;
+    public static bool ExecuteDuringSubscription => false;
 }

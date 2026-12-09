@@ -31,4 +31,5 @@ internal abstract class PSync : ICommand
     }
 
     public static bool ExecuteDuringTransaction => false;
+    public static bool ExecuteDuringSubscription => false;
 }
