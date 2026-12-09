@@ -11,6 +11,17 @@ internal abstract class Publish : ICommand
     {
         string channel = (input.Items.ElementAt(1) as BulkString)?.ToString() ?? throw new InvalidOperationException();
         IEnumerable<Socket> sockets = context.Subscriptions.GetSockets(channel);
+
+        Array message = [];
+        message.Items.Add(BulkString.FromString("message"));
+        message.Items.Add(BulkString.FromString(channel));
+        message.Items.Add(input.Items.ElementAt(2));
+
+        foreach (Socket socket in sockets)
+        {
+            socket.Send(message);
+        }
+        
         return new Integer(sockets.Count());
     }
 
