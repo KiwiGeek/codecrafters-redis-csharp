@@ -16,11 +16,23 @@ internal abstract class ZAdd : ICommand
         // does the SortedSet have a set with this name?
         if (!context.SortedSets.ContainsKey(setName))
         {
-            context.SortedSets.Add(setName, new SortedDictionary<double, string>());
+            context.SortedSets.Add(setName, new Dictionary<string, double>());
         }
-        SortedDictionary<double, string> dictionary = context.SortedSets[setName];
-        dictionary.Add(score, member);
-        return new Integer(dictionary.Count);
+        Dictionary<string, double> dictionary = context.SortedSets[setName];
+        
+        // we now need to determine if this is an update, or an add.
+        if (dictionary.ContainsKey(member))
+        {
+            // it's an update; get a reference to the entry
+            dictionary[member] = score;
+            return new Integer(0);
+        }
+        else
+        {
+            // it's an add.
+            dictionary.Add(member, score);
+            return new Integer(1);
+        }
     }
 
     public static bool ExecuteDuringTransaction => false;
