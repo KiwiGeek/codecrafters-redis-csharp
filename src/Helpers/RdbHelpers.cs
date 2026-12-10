@@ -91,7 +91,7 @@ internal static class RdbHelpers
         return (checked((int)databaseSize), checked((int)expirySize));
     }
 
-    private static void ReadSelectDb(ReadOnlySpan<byte> data, ref int pointer)
+    private static void ReadSelectDb(ReadOnlySpan<byte> _, ref int pointer)
     {
         pointer++;
         // ignored.
@@ -160,7 +160,7 @@ internal static class RdbHelpers
         }
     }
 
-    private static void HexDump(ReadOnlySpan<byte> data, int bytesPerLine = 16)
+    /*private static void HexDump(ReadOnlySpan<byte> data, int bytesPerLine = 16)
     {
         for (int i = 0; i < data.Length; i += bytesPerLine)
         {
@@ -186,5 +186,5 @@ internal static class RdbHelpers
 
             Console.WriteLine("|");
         }
-    }
+    }*/
 }

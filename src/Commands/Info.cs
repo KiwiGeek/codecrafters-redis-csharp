@@ -26,7 +26,7 @@ internal abstract class Info : ICommand
         if (context.RedisConfig.Replication.Role == ReplicationRole.Master)
         {
             InsertInfo(ref result, "master_replid", context.RedisConfig.Replication.ReplicationId!, "replication", infoFilter);
-            InsertInfo(ref result, "master_repl_offset",context.RedisConfig.Replication.ReplicationOffset!.ToString()!, "replication", infoFilter);
+            InsertInfo(ref result, "master_repl_offset",context.RedisConfig.Replication.ReplicationOffset.ToString(), "replication", infoFilter);
         }
         
         // build the result 

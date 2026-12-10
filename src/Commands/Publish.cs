@@ -17,12 +17,13 @@ internal abstract class Publish : ICommand
         message.Items.Add(BulkString.FromString(channel));
         message.Items.Add(input.Items.ElementAt(2));
 
-        foreach (Socket socket in sockets)
+        IEnumerable<Socket> enumerable = sockets.ToList();
+        foreach (Socket socket in enumerable)
         {
             socket.Send(message);
         }
         
-        return new Integer(sockets.Count());
+        return new Integer(enumerable.Count());
     }
 
     public static bool ExecuteDuringTransaction => false;

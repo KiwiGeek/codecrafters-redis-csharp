@@ -1,13 +1,10 @@
-﻿using CodeCrafters.Redis.Classes;
-using CodeCrafters.Redis.Resp;
-
-namespace CodeCrafters.Redis.Helpers;
+﻿namespace CodeCrafters.Redis.Helpers;
 
 public static class AOFHelpers
 {
 
-    private static string? _manifestFilePath = null;
-    private static string? _aofFilePath = null;
+    private static string? _manifestFilePath;
+    private static string? _aofFilePath;
     
     public static void AOFStartup(KeyValueDict config)
     {
@@ -41,7 +38,7 @@ public static class AOFHelpers
 
     public static byte[]? AOFGetBytes()
     {
-        return _aofFilePath == null ? null : File.ReadAllBytes(_aofFilePath!);
+        return _aofFilePath == null ? null : File.ReadAllBytes(_aofFilePath);
     }
 
     public static void AOFWrite(byte[] token)
