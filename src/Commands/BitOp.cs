@@ -11,7 +11,6 @@ internal abstract class BitOp : ICommand
     public static async Task<Token> ExecuteAsync(Array input, byte[] rawRequest, Context context)
     {
         string operation = (input.Items.ElementAt(1) as BulkString)?.ToString() ?? throw new InvalidOperationException();
-        if (!operation.Equals("and", StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException();
         BulkString destination = input.Items.ElementAt(2) as BulkString ?? throw new InvalidOperationException();
         BulkString item1 = input.Items.ElementAt(3) as BulkString ?? throw new InvalidOperationException();
         BulkString item2 = input.Items.ElementAt(4) as BulkString ?? throw new InvalidOperationException();
@@ -25,7 +24,17 @@ internal abstract class BitOp : ICommand
         BitArray bitsA = new(a);
         BitArray bitsB = new(b);
 
-        bitsA.And(bitsB);
+        switch (operation.ToLowerInvariant())
+        {
+            case "and":
+                bitsA.And(bitsB);
+                break;
+            case "or":
+                bitsA.Or(bitsB);
+                break;
+            default:
+                throw new InvalidOperationException();
+        }
 
         byte[] result = new byte[a.Length];
         bitsA.CopyTo(result, 0);
