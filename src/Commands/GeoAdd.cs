@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using CodeCrafters.Redis.Classes;
+using CodeCrafters.Redis.Helpers;
 using CodeCrafters.Redis.Resp;
 using Array = CodeCrafters.Redis.Resp.Array;
 
@@ -20,11 +21,14 @@ internal abstract class GeoAdd : ICommand
         if (longitudeDouble is < -180 or > 180) return new SimpleError("ERR invalid longitude");
         if (latitudeDouble is < -85.05112878 or > 85.05112878) return new SimpleError("ERR invalid latitude");
         
+        // calculate the score
+        long score = GeohashHelpers.Encode(latitudeDouble, longitudeDouble);
+        
         // to store the results, we create ZAdd request and manually instantiate it.
         Array zAdd = [];
         zAdd.Items.Add(BulkString.FromString("ZAdd"));
         zAdd.Items.Add(input.Items.ElementAt(1));
-        zAdd.Items.Add(BulkString.FromString("0"));
+        zAdd.Items.Add(BulkString.FromString(score.ToString(CultureInfo.InvariantCulture)));
         zAdd.Items.Add(input.Items.ElementAt(4));
         await ZAdd.ExecuteAsync(zAdd, [], context);
 
