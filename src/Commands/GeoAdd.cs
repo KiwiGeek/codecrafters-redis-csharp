@@ -1,4 +1,5 @@
-﻿using CodeCrafters.Redis.Classes;
+﻿using System.Globalization;
+using CodeCrafters.Redis.Classes;
 using CodeCrafters.Redis.Resp;
 using Array = CodeCrafters.Redis.Resp.Array;
 
@@ -8,6 +9,17 @@ internal abstract class GeoAdd : ICommand
 {
     public static async Task<Token> ExecuteAsync(Array input, byte[] rawRequest, Context context)
     {
+        string set = (input.Items.ElementAt(1) as BulkString)?.ToString() ?? throw new InvalidOperationException();
+        string name = (input.Items.ElementAt(4) as BulkString)?.ToString() ?? throw new InvalidOperationException();
+        string longitude =  (input.Items.ElementAt(2) as BulkString)?.ToString() ?? throw new InvalidOperationException();
+        string latitude =  (input.Items.ElementAt(3) as BulkString)?.ToString() ?? throw new InvalidOperationException();
+
+        if (!double.TryParse(longitude, CultureInfo.InvariantCulture, out double longitudeDouble)) throw new InvalidOperationException();
+        if (!double.TryParse(latitude, CultureInfo.InvariantCulture, out double latitudeDouble)) throw new InvalidOperationException();
+
+        if (longitudeDouble is < -180 or > 180) return new SimpleError("ERR invalid longitude");
+        if (latitudeDouble is < -85.05112878 or > 85.05112878) return new SimpleError("ERR invalid latitude");
+
         return new Integer(1);
     }
 
