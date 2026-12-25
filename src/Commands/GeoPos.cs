@@ -1,4 +1,5 @@
 ﻿using CodeCrafters.Redis.Classes;
+using CodeCrafters.Redis.Helpers;
 using CodeCrafters.Redis.Resp;
 using Array = CodeCrafters.Redis.Resp.Array;
 
@@ -32,9 +33,11 @@ internal abstract class GeoPos : ICommand
             }
             else
             {
+                double score = context.SortedSets[set][(token as BulkString).ToString()];
+                (double latitude, double longitude) pos = GeohashHelpers.Decode(Convert.ToInt64(score));
                 Array posArray = [];
-                posArray.Items.Add(BulkString.FromString("0"));
-                posArray.Items.Add(BulkString.FromString("0"));
+                posArray.Items.Add(BulkString.FromString(pos.longitude.ToString()));
+                posArray.Items.Add(BulkString.FromString(pos.latitude.ToString()));
                 results.Items.Add(posArray);
             }
         }
