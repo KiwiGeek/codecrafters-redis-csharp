@@ -10,8 +10,6 @@ internal abstract class GeoAdd : ICommand
 {
     public static async Task<Token> ExecuteAsync(Array input, byte[] rawRequest, Context context)
     {
-        //string set = (input.Items.ElementAt(1) as BulkString)?.ToString() ?? throw new InvalidOperationException();
-        //string name = (input.Items.ElementAt(4) as BulkString)?.ToString() ?? throw new InvalidOperationException();
         string longitude =  (input.Items.ElementAt(2) as BulkString)?.ToString() ?? throw new InvalidOperationException();
         string latitude =  (input.Items.ElementAt(3) as BulkString)?.ToString() ?? throw new InvalidOperationException();
 
