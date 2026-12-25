@@ -92,4 +92,18 @@ public class GeohashHelpers
         
         return (latitude, longitude);
     }
+    
+    public static double Haversine(double lat1, double lon1, double lat2, double lon2) {
+        double R = 6372797.560856; // In meters
+        double dLat = ToRadians(lat2 - lat1);
+        double dLon = ToRadians(lon2 - lon1);
+        lat1 = ToRadians(lat1);
+        lat2 = ToRadians(lat2);
+   
+        var a = Math.Sin(dLat / 2) * Math.Sin(dLat / 2) + Math.Sin(dLon / 2) * Math.Sin(dLon / 2) * Math.Cos(lat1) * Math.Cos(lat2);
+        var c = 2 * Math.Asin(Math.Sqrt(a));
+        return R * 2 * Math.Asin(Math.Sqrt(a));
+    }
+
+    private static double ToRadians(double angle) => Math.PI * angle / 180.0;
 }
