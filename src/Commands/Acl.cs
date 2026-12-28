@@ -21,7 +21,11 @@ internal abstract class Acl : ICommand
             Array flags = [];
             if (context.NoPass) flags.Items.Add(BulkString.FromString("nopass"));
             fakeResponse.Items.Add(flags);
+            fakeResponse.Items.Add(BulkString.FromString("passwords"));
+            Array passwords = [];
+            fakeResponse.Items.Add(passwords);
             return fakeResponse;
+            
         }
         
         throw new InvalidOperationException();
