@@ -17,6 +17,7 @@ internal abstract class Auth : ICommand
         string hashString = Convert.ToHexStringLower(hashBytes);
         if (context.Passwords.Contains(hashString))
         {
+            context.Authenticated = true;
             return new SimpleString("OK");
         }
 

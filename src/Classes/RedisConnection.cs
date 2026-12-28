@@ -101,7 +101,11 @@ internal sealed class RedisConnection(Context context)
     {
         try
         {
-            if (!context.Authenticated && context.Passwords.Any())
+            Array input = token as Array ?? throw new InvalidOperationException();
+            BulkString? command = input.Items[0] as BulkString;
+            
+            // anything but "auth" should fail when authentication is needed
+            if (!context.Authenticated && context.Passwords.Any() && (bool)(!command?.ToString().ToLowerInvariant().Equals("auth"))!)
             {
                 byte[] responseError = new SimpleError("NOAUTH you suck");
                 await Socket.SendAllAsync(responseError);
@@ -109,7 +113,6 @@ internal sealed class RedisConnection(Context context)
                 return;
             }
             
-            Array input = token as Array ?? throw new InvalidOperationException();
             Token response = await ExecuteCommandAsync(input, commandBytes);
             if (!replaying)
             {
