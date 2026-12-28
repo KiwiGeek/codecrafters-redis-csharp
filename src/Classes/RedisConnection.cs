@@ -101,6 +101,14 @@ internal sealed class RedisConnection(Context context)
     {
         try
         {
+            if (!context.Authenticated && context.Passwords.Any())
+            {
+                byte[] responseError = new SimpleError("NOAUTH you suck");
+                await Socket.SendAllAsync(responseError);
+                context.BytesProcessed += commandBytes.Length;
+                return;
+            }
+            
             Array input = token as Array ?? throw new InvalidOperationException();
             Token response = await ExecuteCommandAsync(input, commandBytes);
             if (!replaying)

@@ -25,7 +25,7 @@ internal abstract class Acl : ICommand
                 byte[] hashBytes = SHA256.HashData(inputBytes);
                 context.Passwords.Add(Convert.ToHexStringLower(hashBytes));
             }
-
+            context.Authenticated = true;  
             return new SimpleString("OK");
         }
 

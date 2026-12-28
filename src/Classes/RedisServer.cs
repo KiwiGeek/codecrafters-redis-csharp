@@ -17,6 +17,7 @@ internal sealed class RedisServer
     private readonly Dictionary<string, CommandHandler> _commands = CommandHelpers.DiscoverCommands();
     private readonly SocketSubscriptionMultiMap _subscriptions = new();
     private readonly List<(Socket Socket, long AcknowledgedOffset)> _replicas = [];
+    private readonly List<string> _passwords = [];
     private readonly SortedSets _sortedSets = [];
     internal required RedisConfig RedisConfig;
 
@@ -94,7 +95,8 @@ internal sealed class RedisServer
             Replicas = _replicas,
             BytesProcessed = 0,
             Subscriptions = _subscriptions,
-            SortedSets = _sortedSets
+            SortedSets = _sortedSets,
+            Passwords = _passwords
         };
     }
 }

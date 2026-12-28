@@ -23,7 +23,8 @@ internal record Context
     internal required SocketSubscriptionMultiMap Subscriptions { get; init; }
     internal bool InSubscribeMode { get; set; }
     internal string UserName { get; set; } = "default";
-    internal List<string> Passwords { get; set; } = []; 
+    internal List<string> Passwords { get; set; } = [];
+    internal bool Authenticated { get; set; } = false;
     
     internal void UpdateReplicaOffset(Socket socket, long offset)
     {
