@@ -22,6 +22,7 @@ internal record Context
     internal required int BytesProcessed { get; set; }
     internal required SocketSubscriptionMultiMap Subscriptions { get; init; }
     internal bool InSubscribeMode { get; set; }
+    internal string UserName { get; set; } = "default";
     
     internal void UpdateReplicaOffset(Socket socket, long offset)
     {

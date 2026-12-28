@@ -79,7 +79,7 @@ internal sealed class RedisServer
         RedisConnection connection = new(context);
         return connection.RunAsync();
     }
-
+    
     private Context CreateContext(Socket socket)
     {
         return new Context
