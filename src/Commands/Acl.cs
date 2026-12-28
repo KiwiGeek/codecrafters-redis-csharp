@@ -18,7 +18,9 @@ internal abstract class Acl : ICommand
         {
             Array fakeResponse = [];
             fakeResponse.Items.Add(BulkString.FromString("flags"));
-            fakeResponse.Items.Add(new Array());
+            Array flags = [];
+            if (context.NoPass) flags.Items.Add(BulkString.FromString("nopass"));
+            fakeResponse.Items.Add(flags);
             return fakeResponse;
         }
         
