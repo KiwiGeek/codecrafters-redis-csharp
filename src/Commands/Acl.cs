@@ -13,6 +13,14 @@ internal abstract class Acl : ICommand
         {
             return BulkString.FromString(context.UserName);
         }
+
+        if (request == "getuser")
+        {
+            Array fakeResponse = [];
+            fakeResponse.Items.Add(BulkString.FromString("flags"));
+            fakeResponse.Items.Add(new Array());
+            return fakeResponse;
+        }
         
         throw new InvalidOperationException();
     }
